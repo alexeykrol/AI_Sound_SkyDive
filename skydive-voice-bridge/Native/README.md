@@ -1,10 +1,10 @@
 # Voice Bridge Native for Apple silicon
 
-Local experiment against v0.3.0 (c15be61), built on an M4 Max with 64 GB of memory. The original AppKit panel talks to a Swift process through the existing JSON lines protocol. It uses Swift BPE, MLX Swift, native MLX C++ and Metal, and AVAudioEngine. Speech synthesis runs locally without Python, pip or a speech API.
+Native 0.2.0 builds on Voice Bridge v0.3.0 (c15be61). Tested on an M4 Max with 64 GB of memory. The original AppKit panel talks to a Swift process through the existing JSON lines protocol. It uses Swift BPE, MLX Swift, native MLX C++ and Metal, and AVAudioEngine. Speech synthesis runs locally without Python, pip or a speech API.
 
-## Install from the local DMG
+## Install from the DMG
 
-[Follow the Mac installation steps](../../INSTALL.md#install-the-native-dmg) if you already have `Voice-Bridge-Native-arm64.dmg`. No public release is available for this experiment. The 0.2.0 DMG requires Apple silicon and macOS 26.2 or later. Both the disk image and the app passed Gatekeeper checks as Notarized Developer ID. Keep v0.3.0 installed. Native uses a separate bundle identifier and preferences, with global shortcuts disabled.
+[Download the signed disk image](https://github.com/alexeykrol/AI_Sound_SkyDive/releases/download/native-v0.2.0/Voice-Bridge-Native-arm64.dmg) and [follow the Mac installation steps](../../INSTALL.md#install-the-native-dmg). The 0.2.0 DMG requires Apple silicon and macOS 26.2 or later. Both the disk image and the app passed Gatekeeper checks as Notarized Developer ID. Native uses a separate bundle identifier and preferences, with global shortcuts disabled.
 
 On first interactive launch, Native downloads the pinned Qwen files and checks their SHA-256 digests against [the model manifest](../model-manifest.json). The progress display lets you cancel and retry. You can use installed macOS voices offline while Qwen is unavailable. After verification, Qwen also works offline. The model directory for this revision is
 

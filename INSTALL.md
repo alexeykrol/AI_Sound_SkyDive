@@ -2,13 +2,13 @@
 
 Choose the instructions for the file or checkout you have.
 
-- **Local Native DMG** · [Install the Mac app](#install-the-native-dmg) without Terminal, Python or developer tools.
+- **[Download the Native DMG](https://github.com/alexeykrol/AI_Sound_SkyDive/releases/download/native-v0.2.0/Voice-Bridge-Native-arm64.dmg)** · [Install the Mac app](#install-the-native-dmg) without Terminal, Python or developer tools.
 - **Native source checkout** · [Build the app and disk image](skydive-voice-bridge/Native/README.md#build-from-source) from this branch.
-- **Published v0.3.0 source ZIP** · [Install the original release](#install-voice-bridge-030) with global shortcuts and optional Python speech.
+- **[Download the v0.3.0 source ZIP](https://github.com/alexeykrol/AI_Sound_SkyDive/releases/download/v0.3.0/Voice-Bridge-0.3.0-source.zip)** · [Install the original release](#install-voice-bridge-030) with global shortcuts and optional Python speech.
 
 ## Install the Native DMG
 
-Use an Apple silicon Mac running macOS 26.2 or later. Allow 3 GB of free space and an internet connection for the first Qwen setup. The local Native 0.2.0 disk image (94.55 MB) is signed with Developer ID and notarized by Apple. The notarization ticket is attached to the image. The public v0.3.0 source ZIP does not include this DMG.
+Use an Apple silicon Mac running macOS 26.2 or later. Allow 3 GB of free space and an internet connection for the first Qwen setup. The Native 0.2.0 disk image (94.55 MB) is signed with Developer ID and notarized by Apple. The notarization ticket is attached to the image. The public v0.3.0 source ZIP does not include this DMG.
 
 1. Open `Voice-Bridge-Native-arm64.dmg`, drag **Voice Bridge Native** to **Applications**, then eject the disk image.
 2. Open **Voice Bridge Native** from Applications. Your existing **Voice Bridge** app and its preferences are separate. Native leaves both global shortcuts disabled.

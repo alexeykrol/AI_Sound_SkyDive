@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="274" height="70" viewBox="0 0 274 70" role="img" aria-label="Developer source · ZIP  ·  v0.3.0  ·  881 KB">
+  <defs>
+    <linearGradient id="bg" x2="1" y2="1">
+      <stop stop-color="#83EDD6"/>
+      <stop offset="1" stop-color="#43C9BC"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="272" height="68" rx="14" fill="url(#bg)" stroke="#102D39" stroke-opacity=".22"/>
+  <circle cx="34" cy="35" r="23" fill="#102D39" opacity=".11"/>
+  <path d="M28 26l-9 9 9 9m12-18 9 9-9 9m-3-23-6 28" fill="none" stroke="#102D39" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#102D39">
+    <text x="68" y="32" font-size="18" font-weight="700">Developer source</text>
+    <text x="68" y="51" font-size="12" font-weight="500">ZIP  ·  v0.3.0  ·  881 KB</text>
+  </g>
+</svg>
