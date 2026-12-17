@@ -1,4 +1,4 @@
-# Install Voice Bridge 0.2.0
+# Install Voice Bridge 0.3.0
 
 This checkout builds a native app on your Mac. The download contains the source, an installation script and four short speech samples. It does not contain a prebuilt binary, Python environment or neural model.
 
@@ -27,7 +27,7 @@ Expect `arm64`, a compiler path and the voices you intend to use. If the develop
 
 ## 2. Build and install
 
-1. Use the source folder containing this guide. The published v0.2.0 archive predates the local security changes and has its own installation instructions.
+1. [Download the v0.3.0 source installer](https://github.com/alexeykrol/AI_Sound_SkyDive/releases/download/v0.3.0/Voice-Bridge-0.3.0-source.zip) and extract it. To verify the download, save the release’s SHA256SUMS.txt alongside the ZIP and run `shasum -a 256 -c SHA256SUMS.txt` in that directory before extracting.
 2. Keep the extracted folder in a permanent, user-owned location. The app records its path and directory identity to locate Python and model weights. The worker scripts are bundled when you build. Only use a folder you trust.
 3. In Terminal, type `cd ` with a trailing space, drag the extracted folder into Terminal, and press Return. You should be in the folder containing `install.sh`.
 4. Run the following commands.
@@ -43,7 +43,7 @@ A fresh profile selects Qwen and Serena. **Select macOS** if the model is absent
 
 ## 3. Check speech
 
-When the panel says **Ready**, type a sentence and press Return. Use **Stop Speaking** in the waveform menu to interrupt it. Click the red close button to hide the panel. The app remains available until you quit.
+When the panel says **Ready**, type a sentence and press Return. Use **Stop Speaking** in the waveform menu to interrupt it. Click the red close button to hide the panel. The app remains available until you quit. The [floating panel](skydive-voice-bridge/docs/panel.md) can show the last answer even when another app has focus. Hide the panel before sharing your screen.
 
 - **Control + Option + Command + V** opens the panel for direct text entry.
 - **Control + Option + Command + S** reads a single marked clipboard item. Copy the entire line below, including the prefix, then press the shortcut while the panel is hidden.
@@ -83,7 +83,7 @@ The pip version matters. The bundled pip 25.0 failed to parse package metadata d
 
 ## Upgrading
 
-Quit all copies. Move the old app aside as a backup, including any copy in the system Applications folder. Keep the old project folder for rollback. Install from a fresh extracted folder and repeat the optional setup if you use Qwen. After moving the project, rebuild to update the embedded path. To roll back, quit the new app and restore the old app with its original folder.
+Save any unsent draft before quitting. Check the installed version in Finder with **Get Info**. Quit all copies. Move the old app aside as a backup, including any copy in the system Applications folder. Keep the old project folder for rollback. Install from a fresh extracted folder and repeat the optional setup if you use Qwen. After moving the project, rebuild to update the embedded path. To roll back, quit the new app and restore the old app with its original folder.
 
 ## Removal
 

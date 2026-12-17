@@ -20,8 +20,8 @@ cat > "$app/Info.plist" <<'PLIST'
 <key>CFBundleIdentifier</key><string>local.aisound.VoiceBridgeNeural</string>
 <key>CFBundleExecutable</key><string>VoiceBridge</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>0.2.0</string>
-<key>CFBundleVersion</key><string>4</string>
+<key>CFBundleShortVersionString</key><string>0.3.0</string>
+<key>CFBundleVersion</key><string>6</string>
 <key>LSMultipleInstancesProhibited</key><true/>
 <key>NSHighResolutionCapable</key><true/>
 </dict></plist>
@@ -30,7 +30,7 @@ mkdir "$app/Resources/Speech"
 cp worker.py synth.py output_stream.py model-manifest.json "$app/Resources/Speech/"
 plutil -insert VoiceBridgeDirectoryID -string "$(stat -f '%i' .)" "$app/Info.plist"
 plutil -insert VoiceBridgeRuntime -string "$(pwd -P)" "$app/Info.plist"
-swiftc Sources/Clipboard.swift Sources/Shortcut.swift Sources/main.swift Sources/Neural.swift Sources/Panel.swift Sources/Engine.swift -o "$app/MacOS/VoiceBridge"
+swiftc Sources/Placement.swift Sources/Clipboard.swift Sources/Shortcut.swift Sources/main.swift Sources/Neural.swift Sources/Panel.swift Sources/Engine.swift -o "$app/MacOS/VoiceBridge"
 codesign --force --sign - "$bundle"
 codesign --verify --strict "$bundle"
 target="$out/Voice Bridge.app"

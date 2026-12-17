@@ -71,21 +71,32 @@ extension Bridge: NSTextViewDelegate {
         }
     }
     func resizePanel(initial:Bool = false) {
-        let screen = (initial ? NSScreen.main : window.screen) ?? NSScreen.main!
+        guard let screen = (initial ? targetScreen() : window.screen) ?? targetScreen() else { return }
         let bounds = screen.visibleFrame.insetBy(dx:14,dy:14)
         let width = min(460,bounds.width)
         let limit = floor(bounds.height * 0.46)
+        hint.stringValue = compact ? "Open · " + shortcutHint : "Enter · " + shortcutHint
         let showAnswer = input.string.isEmpty && !previous.text.string.isEmpty
-        let draftHeight = draft.fit(width:width-28,limit:limit-110)
-        let answerHeight = showAnswer ? previous.fit(width:width-28,limit:limit-158)+8 : 0
-        let h = 98 + draftHeight + answerHeight
+        draft.scroll.isHidden = compact && showAnswer
+        let draftHeight = draft.scroll.isHidden ? 0 : draft.fit(width:width-28,limit:compact ? 82 : max(40,limit-110))
+        let answerHeight = showAnswer ? previous.fit(width:width-28,limit:compact ? 82 : max(40,limit-158))+8 : 0
+        let h = (compact ? 39 : 98) + draftHeight + answerHeight
         let old = window.frame
         var f = window.frameRect(forContentRect:NSRect(x:0,y:0,width:width,height:h))
-        f.origin.x = initial ? bounds.maxX-f.width : min(max(old.minX,bounds.minX),bounds.maxX-f.width)
-        let y = initial ? bounds.minY : (old.midY > bounds.midY ? old.maxY-f.height : old.minY)
-        f.origin.y = min(max(y,bounds.minY),bounds.maxY-f.height)
+        let anchor = corner.origin(in:bounds,size:f.size)
+        let y = old.midY > bounds.midY ? old.maxY-f.height : old.minY
+        f.origin.x = initial ? anchor.x : min(max(old.minX,bounds.minX),bounds.maxX-f.width)
+        f.origin.y = initial ? anchor.y : min(max(y,bounds.minY),bounds.maxY-f.height)
         if old != f {window.setFrame(f,display:true)}
         previous.scroll.isHidden = !showAnswer
+        if compact {
+            let origin = NSPoint(x:14,y:30)
+            previous.scroll.setFrameOrigin(origin)
+            draft.scroll.setFrameOrigin(origin)
+            hint.frame = NSRect(x:15,y:6,width:width/2-15,height:18)
+            status.frame = NSRect(x:width/2,y:5,width:width/2-14,height:21)
+            return
+        }
         previous.scroll.setFrameOrigin(NSPoint(x:14,y:53+draftHeight))
         draft.scroll.setFrameOrigin(NSPoint(x:14,y:49))
         engines.frame = NSRect(x:10,y:h-40,width:136,height:30)
@@ -114,10 +125,32 @@ extension Bridge: NSTextViewDelegate {
         precondition(previous.scroll.isHidden && input.bounds.height > draft.scroll.bounds.height)
         accepted(long)
         precondition(previous.text.bounds.height > previous.scroll.bounds.height)
-        precondition(NSScreen.main!.visibleFrame.contains(window.frame))
+        precondition(NSScreen.screens.contains { $0.visibleFrame.contains(window.frame) })
         print("Layout heights",small.height,medium.height,window.frame.height)
         accepted("Коротко")
         precondition(window.frame.height < medium.height+50 && previous.text.string == "Коротко")
+        compact = true
+        refreshControls()
+        resizePanel()
+        precondition(window.frame.height < small.height && draft.scroll.isHidden && !previous.scroll.isHidden)
+        precondition(engines.isHidden && play.isHidden && window.level == .floating)
+        compact = false
+        refreshControls()
+        for screen in NSScreen.screens {
+            preferences.set(screen.bridgeID,forKey:"display")
+            for c in Corner.allCases {
+                preferences.set(c.rawValue,forKey:"corner")
+                resizePanel(initial:true)
+                let bounds = screen.visibleFrame.insetBy(dx:14,dy:14)
+                precondition(bounds.contains(window.frame) && window.frame.origin == c.origin(in:bounds,size:window.frame.size))
+                precondition(targetScreen()?.bridgeID == screen.bridgeID)
+            }
+        }
+        preferences.set("disconnected",forKey:"display")
+        precondition(targetScreen() != nil)
+        preferences.removeObject(forKey:"display")
+        preferences.removeObject(forKey:"corner")
+        print("OK compact, corners, fallback, screens",NSScreen.screens.count)
         print("OK: wrap, scroll, retain, replace, shrink")
         exit(0)
     }

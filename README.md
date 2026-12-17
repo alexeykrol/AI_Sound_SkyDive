@@ -4,8 +4,8 @@
   <p><strong>Hear English and Russian replies on your Mac.</strong><br>
   Use macOS voices or run Qwen3-TTS locally on Apple silicon.</p>
   <p>
-    <a href="https://github.com/alexeykrol/AI_Sound_SkyDive/releases/tag/v0.2.0"><img alt="Version 0.2.0 · Release" src="https://img.shields.io/badge/v0.2.0-Release-6554DB?style=for-the-badge&amp;logo=github&amp;labelColor=252147"></a>
-    <a href="https://github.com/alexeykrol/AI_Sound_SkyDive/releases/download/v0.2.0/Voice-Bridge-0.2.0-source.zip"><img alt="Download source ZIP" src="https://img.shields.io/badge/Download-Source_ZIP-62E8C0?style=for-the-badge&amp;labelColor=252147"></a>
+    <a href="https://github.com/alexeykrol/AI_Sound_SkyDive/releases/tag/v0.3.0"><img alt="Version 0.3.0 · Release" src="https://img.shields.io/badge/v0.3.0-Release-6554DB?style=for-the-badge&amp;logo=github&amp;labelColor=252147"></a>
+    <a href="https://github.com/alexeykrol/AI_Sound_SkyDive/releases/download/v0.3.0/Voice-Bridge-0.3.0-source.zip"><img alt="Download source ZIP" src="https://img.shields.io/badge/Download-Source_ZIP-62E8C0?style=for-the-badge&amp;labelColor=252147"></a>
   </p>
   <p>
     <a href="#quick-start">Quick start</a> ·
@@ -18,7 +18,13 @@
   </p>
 </div>
 
-> [Security review and validation](SECURITY.md) covers changes in this checkout. The v0.2.0 download below predates those changes. Build from this checkout to test the fixes.
+## New in v0.3.0
+
+**Keep the speech panel where you need it.** In the waveform menu, open **Panel Position** to pick a display and corner or follow the pointer. The panel stays on top by default and collapses when another app takes focus. The outline shows when the input field is ready for typing. The compact preview can show the draft or last reply across Spaces. Hide it before screen sharing.
+
+**Upgrade for the security fixes.** Voice Bridge now bundles its Python worker, checks model integrity before loading and skips clipboard items that predate launch. The installer pins Python wheel hashes. Existing users should rebuild the app and set up a fresh Python environment for Qwen.
+
+[Panel controls](skydive-voice-bridge/docs/panel.md) · [Security review](SECURITY.md) · [Upgrade instructions](INSTALL.md#upgrading)
 
 ## Two ways to speak
 
@@ -33,7 +39,7 @@ Try copying `VOICE: Welcome to Voice Bridge.` and pressing **⌃⌥⌘S**. The p
 
 ## Quick start
 
-[Download the v0.2.0 source installer](https://github.com/alexeykrol/AI_Sound_SkyDive/releases/download/v0.2.0/Voice-Bridge-0.2.0-source.zip) · [Requirements, setup and troubleshooting](INSTALL.md)
+[Download the v0.3.0 source installer](https://github.com/alexeykrol/AI_Sound_SkyDive/releases/download/v0.3.0/Voice-Bridge-0.3.0-source.zip) · [Requirements, setup and troubleshooting](INSTALL.md)
 
 Use an Apple silicon Mac with Xcode Command Line Tools. We tested macOS 26.7.1. For built-in speech, install Samantha for English and Milena for Russian. Extract the ZIP into a permanent location and open Terminal in the folder containing `install.sh`.
 
@@ -63,7 +69,7 @@ These measurements start when synthesis begins. They exclude Skydive processing,
 
 **Why Serena?** It was one of the two quickest voices in our eight-phrase Russian test. Estimated median onset was 127.5 ms for Serena and 126.5 ms for Aiden. That difference is too small to rank them. We kept Serena as the default and included samples so you can judge pronunciation and tone yourself. We did not run a blind listening study or compare the larger 1.7B model.
 
-[Read the test methods and results](skydive-voice-bridge/docs/benchmark.md) · [Inspect the release measurements](skydive-voice-bridge/docs/release-0.2.0.csv)
+[Read the test methods and results](skydive-voice-bridge/docs/benchmark.md) · [Inspect the v0.2.0 measurements](skydive-voice-bridge/docs/release-0.2.0.csv)
 
 ## Voice samples
 
@@ -96,7 +102,8 @@ The Swift app chooses English or Russian for each submission. It sends text to m
 Run from `skydive-voice-bridge/` after setting up Qwen. Quit any running copy first. These checks use silent output. The shortcut check needs an interactive Terminal window in the foreground.
 
 ```sh
-.venv/bin/python -m unittest test_output
+.venv/bin/python -m unittest discover
+bash test-install.sh
 bash test-engines.sh
 ".build/Voice Bridge.app/Contents/MacOS/VoiceBridge" --silent-test --clipboard-test
 ".build/Voice Bridge.app/Contents/MacOS/VoiceBridge" --silent-test --hotkey-test

@@ -34,9 +34,10 @@ extension Bridge {
         let mode = systemVoice ? "macOS" : "Qwen · " + (voices.titleOfSelectedItem ?? "")
         window.title = "Voice Bridge · " + mode
         engines.isEnabled = !busy
-        voices.isHidden = systemVoice
+        for view:NSView in [engines,replay,play,stopButton] { view.isHidden = compact }
+        voices.isHidden = compact || systemVoice
         voices.isEnabled = !busy && !systemVoice
-        systemLabel.isHidden = !systemVoice
+        systemLabel.isHidden = compact || !systemVoice
         play.isEnabled = !busy && (systemVoice || neural.ready)
         replay.isEnabled = play.isEnabled && !previous.text.string.isEmpty && input.string.isEmpty
         stopButton.isEnabled = busy

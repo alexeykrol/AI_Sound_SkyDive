@@ -2,7 +2,7 @@ import argparse
 import time, subprocess, statistics, math
 parser = argparse.ArgumentParser(description="Measure local Qwen generation and macOS file synthesis.")
 parser.add_argument("--interval", type=float, choices=(0.32, 0.4), default=0.4,
-                    help="Use 0.32 for Voice Bridge 0.2.0 or 0.40 for the original baseline.")
+                    help="Use 0.32 for Voice Bridge 0.2.0 and 0.3.0 or 0.40 for the original baseline.")
 interval = parser.parse_args().interval
 start=time.monotonic()
 from synth import *

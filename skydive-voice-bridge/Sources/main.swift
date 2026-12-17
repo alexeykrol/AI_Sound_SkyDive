@@ -2,7 +2,7 @@ import Cocoa
 import NaturalLanguage
 
 final class Bridge: NSObject, NSApplicationDelegate, NSWindowDelegate {
-    let window = NSWindow(contentRect: NSRect(x:0,y:0,width:620,height:289),
+    let window = SpeechWindow(contentRect: NSRect(x:0,y:0,width:620,height:289),
                           styleMask:[.titled,.closable,.miniaturizable], backing:.buffered,defer:false)
     let draft = Bubble(editable:true)
     let previous = Bubble(editable:false)
@@ -37,13 +37,20 @@ final class Bridge: NSObject, NSApplicationDelegate, NSWindowDelegate {
     var lastCopy: Int?
     var clipboardTest: Bool { silent && CommandLine.arguments.contains("--clipboard-test") }
     lazy var speechBoard = clipboardTest ? NSPasteboard.withUniqueName() : NSPasteboard.general
+    let placement = NSMenu(title:"Panel Position")
+    var shortcutHint = "⌃⌥⌘V"
+    var compact = false
     var returnTo: NSRunningApplication?
     @objc func showPanel() {
+        compact = false
+        refreshControls()
+        resizePanel(initial:true)
         NSApp.unhide(nil)
         if window.isMiniaturized { window.deminiaturize(nil) }
         window.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps:true)
         window.makeFirstResponder(input)
+        indicateFocus()
     }
     func installMenu() {
         let item = NSStatusBar.system.statusItem(withLength:NSStatusItem.variableLength)
@@ -54,6 +61,8 @@ final class Bridge: NSObject, NSApplicationDelegate, NSWindowDelegate {
             let entry = menu.addItem(withTitle:title,action:action,keyEquivalent:"")
             entry.target = self
         }
+        updatePlacementMenu()
+        menu.addItem(withTitle:placement.title,action:nil,keyEquivalent:"").submenu = placement
         menu.addItem(speechStatus)
         menu.addItem(.separator())
         menu.addItem(withTitle:"Quit",action:#selector(NSApplication.terminate(_:)),keyEquivalent:"q")
@@ -145,7 +154,8 @@ final class Bridge: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     func applicationDidFinishLaunching(_ notification:Notification) {
         window.title = "Voice Bridge · macOS / Qwen"
-        window.collectionBehavior = [.moveToActiveSpace, .fullScreenAuxiliary]
+        window.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
+        applyLevel()
         window.delegate = self
         window.isReleasedWhenClosed = false
         window.isRestorable = false

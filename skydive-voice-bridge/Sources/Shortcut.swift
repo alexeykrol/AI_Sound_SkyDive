@@ -70,7 +70,8 @@ extension Bridge {
         let speechCode = installSpeechShortcut()
         let code = shortcut.register()
         let label = code == noErr ? "⌃⌥⌘V" : "⌃⌥⌘V unavailable (\(code))"
-        hint.stringValue = "Enter to speak · " + label
+        shortcutHint = code == noErr ? label : "Unavailable"
+        hint.toolTip = label
         tray?.button?.toolTip = "Voice Bridge · " + label
         if speechCode != noErr {
             tray?.button?.toolTip = "⌃⌥⌘S unavailable (\(speechCode))"
@@ -102,6 +103,11 @@ extension Bridge {
         shortcut.testDispatch()
         DispatchQueue.main.asyncAfter(deadline: .now()+0.6) { [self] in
             precondition(window.isKeyWindow && window.firstResponder === input && input.string == "draft")
+            precondition(!compact && draft.scroll.layer?.borderWidth == 2)
+            precondition(window.makeFirstResponder(nil))
+            precondition(draft.scroll.layer?.borderWidth == 0)
+            precondition(window.makeFirstResponder(input))
+            precondition(draft.scroll.layer?.borderWidth == 2)
             precondition(returnTo?.processIdentifier == front.processIdentifier)
             submit("")
             precondition(returnTo != nil)
@@ -109,6 +115,7 @@ extension Bridge {
             precondition(input.string.isEmpty && previous.text.string == "draft")
             DispatchQueue.main.asyncAfter(deadline: .now()+0.6) {
                 precondition(NSWorkspace.shared.frontmostApplication?.processIdentifier == front.processIdentifier)
+                precondition(self.compact && !self.previous.scroll.isHidden && self.draft.scroll.isHidden)
                 print("OK registration, local event, focus, draft, acceptance, return", front.processIdentifier)
                 NSApp.terminate(nil)
             }

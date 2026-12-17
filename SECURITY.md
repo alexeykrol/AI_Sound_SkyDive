@@ -1,6 +1,6 @@
 # Voice Bridge security and code review
 
-Reviewed December 16, 2026 on macOS 26.7.1, arm64. The baseline was [v0.2.0](https://github.com/alexeykrol/AI_Sound_SkyDive/releases/tag/v0.2.0) (`68f26fa`). Local validation also covered the floating-panel changes at `37b2009`. This is a source review and a set of local tests. The public archive and installed application retain their previous behavior until replaced.
+Reviewed December 16, 2026 on macOS 26.7.1, arm64. The baseline was [v0.2.0](https://github.com/alexeykrol/AI_Sound_SkyDive/releases/tag/v0.2.0) (`68f26fa`). Local validation also covered the floating panel. Version 0.3.0 includes the fixes below. Earlier installations need to be rebuilt. This report covers source review and local tests.
 
 ## Findings and changes
 

@@ -1,5 +1,12 @@
 # Release history
 
+## [v0.3.0](https://github.com/alexeykrol/AI_Sound_SkyDive/releases/tag/v0.3.0) · Floating panel and security fixes
+
+- Choose a display and corner, follow the pointer, or disable **Keep on Top**. A compact preview appears when the panel loses focus.
+- Ignore clipboard items from before launch and those marked as concealed or transient. Background speech still requires **⌃⌥⌘S**.
+- Bundle the speech worker, isolate Python startup, verify model files before loading and pin wheel hashes. Bound request processing and handle invalid messages.
+- Restrict diagnostic access by default and protect installation against existing targets. See the [security review](SECURITY.md) and [upgrade instructions](INSTALL.md#upgrading).
+
 ## [v0.2.0](https://github.com/alexeykrol/AI_Sound_SkyDive/releases/tag/v0.2.0) · Background speech
 
 - Copy one text item beginning with `VOICE:` and press **⌃⌥⌘S** to speak it while the panel stays hidden. The shortcut preserves the draft and clipboard. Check the menu for the submission status.
