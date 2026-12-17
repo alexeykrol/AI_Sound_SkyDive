@@ -1,10 +1,28 @@
-# Voice Bridge for Skydive
+<div align="center">
+  <img src="docs/assets/voice-bridge.png" width="112" alt="">
+  <h1>Voice Bridge for Skydive</h1>
+  <p><strong>Hear English and Russian replies on your Mac.</strong><br>
+  Use macOS voices or run Qwen3-TTS locally on Apple silicon.</p>
+  <p>
+    <a href="https://github.com/alexeykrol/AI_Sound_SkyDive/releases/tag/v0.1.0"><img alt="Version 0.1.0 · Pre-release" src="https://img.shields.io/badge/v0.1.0-Pre--release-6554DB?style=for-the-badge&amp;logo=github&amp;labelColor=252147"></a>
+    <a href="https://github.com/alexeykrol/AI_Sound_SkyDive/archive/refs/tags/v0.1.0.zip"><img alt="Download source ZIP" src="https://img.shields.io/badge/Download-Source_ZIP-62E8C0?style=for-the-badge&amp;labelColor=252147"></a>
+  </p>
+  <p>
+    <a href="#quick-start">Quick start</a> ·
+    <a href="#voice-samples">Voice samples</a> ·
+    <a href="#use-it-with-skydive">Skydive setup</a> ·
+    <a href="https://github.com/alexeykrol/AI_Sound_SkyDive/releases">All releases</a> ·
+    <a href="#contributors">Contributors</a>
+  </p>
+</div>
 
-Voice Bridge is an independent macOS prototype that reads English and Russian text aloud. Press **Control + Option + Command + V** to open a small speech panel, enter a reply, and press **Return**. You can type the text yourself or ask Skydive to enter it for you.
+Press <kbd>⌃</kbd> + <kbd>⌥</kbd> + <kbd>⌘</kbd> + <kbd>V</kbd> to bring up a speech panel from any app. Type a reply or ask Skydive to enter one. Press **Return** to hear it. Voice Bridge then tries to return focus to the app you were using.
 
-**The panel must have focus.** Voice Bridge speaks whatever is submitted to its field. It cannot verify who typed it or automatically read Skydive’s floating annotations. The [discovery report](skydive-voice-bridge/docs/discovery.md) explains what happened when we tested those annotations and compared them with Apple Notes.
+**How replies reach the speaker.** The panel must have focus. It speaks the text submitted to it and cannot identify the sender. Skydive’s floating annotations are not read automatically. The [discovery report](skydive-voice-bridge/docs/discovery.md) explains how we tested this distinction.
 
-## Try it with macOS voices
+## Quick start
+
+[Download the source ZIP](https://github.com/alexeykrol/AI_Sound_SkyDive/archive/refs/tags/v0.1.0.zip), extract it, and open Terminal in the extracted folder. This preview ships as source code. You build the app on your Mac.
 
 The project was tested on an Apple Silicon Mac running macOS 26.7.1. The native build needs the Xcode Command Line Tools. For system speech, check that the Samantha (English) and Milena (Russian) voices are installed.
 
@@ -38,6 +56,8 @@ open ".build/Voice Bridge.app"
 ```
 
 Select **Qwen** and wait for the model to warm up. Compare the same sentence with **Replay** after switching voices. The app remembers your engine and voice. Switching to macOS keeps an already loaded model warm until you quit. If Qwen fails, select macOS manually.
+
+## Voice samples
 
 [Serena](skydive-voice-bridge/samples/serena.wav) · [Vivian](skydive-voice-bridge/samples/vivian.wav) · [Ryan](skydive-voice-bridge/samples/ryan.wav) · [Aiden](skydive-voice-bridge/samples/aiden.wav) — Russian speech samples
 
@@ -80,3 +100,15 @@ To reproduce the bilingual timing study, run `.venv/bin/python benchmark.py`. It
 You can copy the built app to Applications. The build embeds the absolute project path for the worker. Keep the project, `.venv`, and model in place. Rebuild after moving the project and run only one copy at a time.
 
 To uninstall, quit the app, remove the installed copy and any routing instructions you added, then remove the project’s `.build` and `.venv` directories if you no longer need their contents.
+
+## Contributors
+
+| Contributor | Role | Contribution |
+| --- | --- | --- |
+| **[Alexey Krol](https://github.com/alexeykrol)** | Creator and maintainer | Defined the product, designed the signal experiments, and evaluated speech and focus behavior on a Mac Studio. |
+| **[OpenAI Codex](https://openai.com/codex/)** | AI engineering contributor | Implemented the Swift app, Python speech worker, diagnostic probes, automated checks, and documentation. |
+| **[OpenAI Skydive](https://openai.com/index/meet-skydive/)** | AI research and testing contributor | Generated controlled text sequences in Apple Notes and entered replies into the speech panel during live conversation tests. |
+
+Alexey Krol maintains this independent project. Codex and Skydive are AI tools used in its development. OpenAI does not maintain this repository.
+
+[Contributing guide](CONTRIBUTING.md) · [Report an issue](https://github.com/alexeykrol/AI_Sound_SkyDive/issues/new) · [Release history](CHANGELOG.md)
