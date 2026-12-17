@@ -1,18 +1,22 @@
 # Voice Bridge Native for Apple silicon
 
-Local experiment against v0.3.0 (c15be61), built on an M4 Max with 64 GB of memory. The original AppKit panel talks to a Swift process through the existing JSON lines protocol. It uses Swift BPE, MLX Swift, native MLX C++ and Metal, and AVAudioEngine. No Python interpreter, pip installation, network access or speech API is required at runtime.
+Local experiment against v0.3.0 (c15be61), built on an M4 Max with 64 GB of memory. The original AppKit panel talks to a Swift process through the existing JSON lines protocol. It uses Swift BPE, MLX Swift, native MLX C++ and Metal, and AVAudioEngine. Speech synthesis runs locally without Python, pip or a speech API.
 
-## Try the local build
+## Install from the local DMG
 
-Requires an Apple silicon Mac with macOS 26.2 or later for these MLX binaries. Open the DMG and drag **Voice Bridge Native** to Applications. It has a separate name, identifier and preferences. Global shortcuts are disabled to avoid competing with the installed Voice Bridge.
+[Follow the Mac installation steps](../../INSTALL.md#install-the-native-dmg) if you already have `Voice-Bridge-Native-arm64.dmg`. No public release is available for this experiment. The 0.2.0 DMG requires Apple silicon and macOS 26.2 or later. Both the disk image and the app passed Gatekeeper checks as Notarized Developer ID. Keep v0.3.0 installed. Native uses a separate bundle identifier and preferences, with global shortcuts disabled.
 
-Select **Qwen** and choose the verified local folder named `049ef77fe8816b536193c0c25f9a214d17921282` or its parent. To change folders, use **Choose Qwen Model…** in the menu bar. The app checks the SHA-256 digests from the bundled manifest. It does not fetch the weights. For a developer checkout with the existing Python environment, use the [original download instructions](../../INSTALL.md) in that checkout.
+On first interactive launch, Native downloads the pinned Qwen files and checks their SHA-256 digests against [the model manifest](../model-manifest.json). The progress display lets you cancel and retry. You can use installed macOS voices offline while Qwen is unavailable. After verification, Qwen also works offline. The model directory for this revision is
 
-This is an ad-hoc signed test image. It has no Developer ID or notarization. It is unsuitable for public distribution. macOS may block a downloaded copy. Keep v0.3.0 installed.
+```text
+~/Library/Application Support/Voice Bridge Native/Models/049ef77fe8816b536193c0c25f9a214d17921282
+```
 
 ## Measurements
 
-All sizes use decimal units. The source archive was reproduced from c15be61 and matches SHA-256 d507ff259ff804283e34f087adc62c741a720220f2cf8937e3836d053b87aa8e. No Python DMG exists in this comparison.
+These figures describe the original Native 0.1.0 prototype. Version 0.2.0 adds automatic setup and signing. Worker timing excludes first-run downloads and the extra cache check in the panel.
+
+These figures describe the comparison builds before automatic model download was added. All sizes use decimal units. The source archive was reproduced from c15be61 and matches SHA-256 d507ff259ff804283e34f087adc62c741a720220f2cf8937e3836d053b87aa8e. No Python DMG exists in this comparison.
 
 | Metric | Python worker | Native Swift |
 | --- | ---: | ---: |
@@ -39,13 +43,25 @@ Both engines used the same pinned model, Serena, temperature 0.4, seed 42 before
 
 [Raw metrics](../NativeTests/results/comparison.json) · [Waveform pairs](../NativeTests/results/paired.json) · [ASR](../NativeTests/results/asr.json) · [Startup](../NativeTests/results/startup.json)
 
-## Reproduce from skydive-voice-bridge
+## Build from source
 
-Use Swift 6.1, Command Line Tools, Git and CPython 3.13 with a recent pip. Python is used during the build to extract pinned native binaries and generate Swift sources. The experiment pins mlx-swift, mlx-c, mlx-audio-swift and swift-numerics. The patch supplies default window and global-scale arguments for MLX 0.32.5. Review the extraction ranges and notices before updating upstream revisions.
+From the root of this source checkout, use an Apple silicon Mac with macOS 26.2 or later, Swift 6.1, Command Line Tools, Git and CPython 3.13 with a recent pip. Internet access is required to fetch build dependencies. Python is used during the build to extract pinned native binaries and generate Swift sources. The experiment pins mlx-swift, mlx-c, mlx-audio-swift and swift-numerics. The patch supplies default window and global-scale arguments for MLX 0.32.5. Review the extraction ranges and notices before updating upstream revisions.
 
 ```sh
-PYTHON="$PWD/.venv/bin/python" Native/build.sh
+cd skydive-voice-bridge
+Native/build.sh
 Native/package.sh
+```
+
+The [build script](build.sh) defaults to `python3.13`. Set `PYTHON` to an absolute interpreter path to override it. The app is written to `.build/Voice Bridge Native.app`. The optional [packaging script](package.sh) creates and verifies `.build/Voice-Bridge-Native-arm64.dmg` and prints its SHA-256 digest. The DMG excludes model weights and test assets.
+
+The scripts default to ad hoc signing for local development. To sign a distribution build, set `VB_SIGN_IDENTITY` to your own Developer ID Application identity before running **both** scripts. This enables hardened runtime and timestamping. Submit the resulting disk image to the Apple notary service separately and staple the accepted ticket before distributing it. The scripts do not upload anything to Apple for notarization.
+
+## Reproduce the comparison
+
+For the Python reference and benchmarks, follow the [v0.3.0 Qwen environment steps](../../INSTALL.md#4-optional-qwen-setup) in this checkout, skipping the final app launch. Those steps place the model under `.build/<revision>`. For silent tests, `VB_NATIVE_MODEL_ROOT` points to the **parent** of that revision folder and overrides the normal model location. Run the commands below from `skydive-voice-bridge/`.
+
+```sh
 app=".build/Voice Bridge Native.app/Contents/MacOS"
 VB_NATIVE_MODEL_ROOT="$PWD/.build" "$app/VoiceBridgeNative" --silent-test
 VB_NATIVE_MODEL_ROOT="$PWD/.build" "$app/VoiceBridgeNative" --silent-test --clipboard-test
@@ -56,4 +72,19 @@ VB_NATIVE_MODEL_ROOT="$PWD/.build" "$app/VoiceBridgeNative" --silent-test --clip
 .venv/bin/python -B NativeTests/listen.py
 ```
 
-Benchmarking needs the Python reference environment and the model in .build. Open .build/results/listen.html for local A/B playback. Optional [ASR setup](../NativeTests/asr.py) downloads separate test-only weights. The DMG excludes all model weights and test assets.
+Open `.build/results/listen.html` for local A/B playback. Optional [ASR setup](../NativeTests/asr.py) downloads separate test-only weights.
+
+## Test automatic setup
+
+Use a disposable parent directory. The following silent launch downloads about 1.97 GB from Hugging Face, verifies every file, starts the worker and tests synthesis. A second launch uses the verified cache. These tests use a separate preferences suite and leave existing apps untouched.
+
+```sh
+parent=$(mktemp -d "$PWD/.build/setup.XXXXXXXX")
+app=".build/Voice Bridge Native.app/Contents/MacOS/VoiceBridgeNative"
+VB_TEST_SETUP_PARENT="$parent" "$app" --silent-test
+VB_TEST_SETUP_PARENT="$parent" "$app" --silent-test
+swiftc -O Native/ModelStore.swift NativeTests/Download.swift -o .build/store-tests
+.build/store-tests "$parent" "$parent/Voice Bridge Native/Models/049ef77fe8816b536193c0c25f9a214d17921282"
+```
+
+The store test rejects a symbolic link, cancels a transfer, repairs a deliberately damaged copy of config.json and checks that the valid weights retain their original file identity. It needs a network connection for the small replacement file. The explicit test parent only applies with `--silent-test`. Leave `VB_NATIVE_MODEL_ROOT` unset for this test.

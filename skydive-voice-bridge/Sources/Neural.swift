@@ -20,6 +20,7 @@ final class Neural {
 
     #if NATIVE_MLX
     var preferences: UserDefaults = .standard
+    var managedRoot: URL?
     private struct Manifest: Decodable {
         let revision: String
         struct File: Decodable { let size: Int }
@@ -39,6 +40,7 @@ final class Neural {
             guard !path.isEmpty, containsModel(root) else { throw CocoaError(.fileNoSuchFile) }
             return root
         }
+        if !choose, let managedRoot { return managedRoot }
         if !choose, let path = preferences.string(forKey:"modelRoot") {
             let root = URL(fileURLWithPath:path, isDirectory:true)
             if containsModel(root) { return root }

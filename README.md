@@ -1,5 +1,3 @@
-> **Native Swift experiment** · [Build, requirements and comparison with v0.3.0](skydive-voice-bridge/Native/README.md). The release instructions below cover the original version.
-
 <div align="center">
   <img src="docs/assets/voice-bridge.png" width="112" alt="">
   <h1>Voice Bridge for Skydive</h1>
@@ -10,7 +8,8 @@
     <a href="https://github.com/alexeykrol/AI_Sound_SkyDive/releases/download/v0.3.0/Voice-Bridge-0.3.0-source.zip"><img alt="Download source ZIP" src="https://img.shields.io/badge/Download-Source_ZIP-62E8C0?style=for-the-badge&amp;labelColor=252147"></a>
   </p>
   <p>
-    <a href="#quick-start">Quick start</a> ·
+    <a href="#choose-your-version">Native app</a> ·
+    <a href="#quick-start">v0.3.0 quick start</a> ·
     <a href="INSTALL.md">Installation</a> ·
     <a href="#why-qwen3-tts">Model &amp; tests</a> ·
     <a href="#voice-samples">Voice samples</a> ·
@@ -19,6 +18,21 @@
     <a href="#contributors">Contributors</a>
   </p>
 </div>
+
+## Choose your version
+
+| Edition | Get started | Qwen setup |
+| --- | --- | --- |
+| **For Mac users · Voice Bridge Native 0.2.0** | [Drag the app from the DMG to Applications](INSTALL.md#install-the-native-dmg). Requires Apple silicon and macOS 26.2 or later. | Automatic on first launch, about 1.97 GB. No Python or Terminal needed. |
+| **For developers · Voice Bridge v0.3.0** | [Install the original source release](INSTALL.md#install-voice-bridge-030). Includes global shortcuts and the Swift panel. | Optional Python worker with pinned dependencies and a separate model fetcher. |
+
+Both editions have source code in this branch. The native app has its own version numbering, preferences and model cache. Its global shortcuts are disabled so it can run alongside the original. The local `Voice-Bridge-Native-arm64.dmg` is signed with Developer ID and notarized by Apple. The DMG has not yet been published on GitHub.
+
+Native verifies model files before use. Choose **Cancel** for installed macOS voices or select **Qwen** later to retry. Once setup finishes, both engines work offline.
+
+[Build Native from source](skydive-voice-bridge/Native/README.md#build-from-source) · [Compare the Swift and Python workers](skydive-voice-bridge/Native/README.md#measurements)
+
+The release badges above and all instructions below cover the original **Voice Bridge v0.3.0**.
 
 ## New in v0.3.0
 

@@ -4,6 +4,8 @@ import NaturalLanguage
 final class Bridge: NSObject, NSApplicationDelegate, NSWindowDelegate {
     #if NATIVE_MLX
     let appName = "Voice Bridge Native"
+    var setupTask: Task<Void,Never>?
+    var setupID: UUID?
     #else
     let appName = "Voice Bridge"
     #endif
@@ -81,9 +83,10 @@ final class Bridge: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
     #if NATIVE_MLX
     @objc func chooseModel() {
-        guard !busy, let manifest = Bundle.main.url(forResource:"model-manifest", withExtension:"json") else { return }
+        guard !busy, setupTask == nil, let manifest = Bundle.main.url(forResource:"model-manifest", withExtension:"json") else { return }
         do {
             _ = try neural.modelRoot(manifest:manifest, silent:false, choose:true)
+            neural.managedRoot = nil
             neural.stop()
             engines.selectedSegment = 1
             saveChoice()
@@ -106,6 +109,9 @@ final class Bridge: NSObject, NSApplicationDelegate, NSWindowDelegate {
             // Keep an already loaded model warm for repeated A/B comparisons.
             status.stringValue = "Ready"
         } else if !neural.ready {
+            #if NATIVE_MLX
+            if prepareQwenIfNeeded() { return }
+            #endif
             status.stringValue = "Loading model…"
             do { try neural.start(silent:silent) }
             catch {
@@ -348,6 +354,9 @@ final class Bridge: NSObject, NSApplicationDelegate, NSWindowDelegate {
         }
     }
     @objc func stop() {
+        #if NATIVE_MLX
+        if setupTask != nil { cancelSetup(); return }
+        #endif
         let restart = busy && !systemVoice && !closing
         if busy && !systemVoice {neural.stop()}
         setBusy(false)

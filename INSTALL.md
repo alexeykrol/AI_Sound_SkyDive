@@ -1,6 +1,27 @@
-# Install Voice Bridge 0.3.0
+# Install Voice Bridge
 
-This checkout builds a native app on your Mac. The download contains the source, an installation script and four short speech samples. It does not contain a prebuilt binary, Python environment or neural model.
+Choose the instructions for the file or checkout you have.
+
+- **Local Native DMG** · [Install the Mac app](#install-the-native-dmg) without Terminal, Python or developer tools.
+- **Native source checkout** · [Build the app and disk image](skydive-voice-bridge/Native/README.md#build-from-source) from this branch.
+- **Published v0.3.0 source ZIP** · [Install the original release](#install-voice-bridge-030) with global shortcuts and optional Python speech.
+
+## Install the Native DMG
+
+Use an Apple silicon Mac running macOS 26.2 or later. Allow 3 GB of free space and an internet connection for the first Qwen setup. The local Native 0.2.0 disk image (94.55 MB) is signed with Developer ID and notarized by Apple. The notarization ticket is attached to the image. The public v0.3.0 source ZIP does not include this DMG.
+
+1. Open `Voice-Bridge-Native-arm64.dmg`, drag **Voice Bridge Native** to **Applications**, then eject the disk image.
+2. Open **Voice Bridge Native** from Applications. Your existing **Voice Bridge** app and its preferences are separate. Native leaves both global shortcuts disabled.
+3. On first interactive launch, the app shows progress as it downloads Qwen (about 1.8 GiB) and verifies the files against the bundled SHA-256 manifest. You can cancel and retry. Choose **Cancel** to switch to **macOS** immediately. Select **Qwen** to resume setup. Completed files are reused and unfinished files restart. Samantha and Milena must already be installed for English and Russian respectively.
+4. When the panel reads **Ready**, type a sentence and press Return. Use the waveform menu to reopen the panel and **⌘Q** to quit.
+
+The app keeps verified weights under `~/Library/Application Support/Voice Bridge Native/Models/<revision>`. Once setup finishes, Qwen speech works offline. For a failed download, check network access and free disk space, then retry. To remove Native, quit it and remove **Voice Bridge Native.app**. Remove its Models folder only if you no longer need the weights.
+
+The SHA-256 digest of the notarized 0.2.0 DMG is `14df0b231cf865012fada0d8325c8d61b307c98058005e8d365380a7e9476ad8`.
+
+## Install Voice Bridge 0.3.0
+
+The remaining sections apply to the original release. The v0.3.0 ZIP contains the source, an installation script and four short speech samples. It does not contain a prebuilt binary, Python environment or neural model.
 
 ## Requirements
 

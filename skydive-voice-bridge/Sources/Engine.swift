@@ -41,6 +41,14 @@ extension Bridge {
         play.isEnabled = !busy && (systemVoice || neural.ready)
         replay.isEnabled = play.isEnabled && !previous.text.string.isEmpty && input.string.isEmpty
         stopButton.isEnabled = busy
+        #if NATIVE_MLX
+        stopButton.title = setupTask == nil ? "Stop" : "Cancel"
+        if setupTask != nil {
+            engines.isEnabled = false
+            voices.isEnabled = false
+            stopButton.isEnabled = true
+        }
+        #endif
     }
 
     @objc func repeatLast() {

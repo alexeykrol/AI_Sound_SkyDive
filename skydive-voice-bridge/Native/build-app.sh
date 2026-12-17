@@ -25,24 +25,30 @@ cat > "$app/Info.plist" <<'PLIST'
 <key>CFBundleIdentifier</key><string>local.aisound.VoiceBridgeNative</string>
 <key>CFBundleExecutable</key><string>VoiceBridgeNative</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>0.1.0</string>
-<key>CFBundleVersion</key><string>1</string>
+<key>CFBundleShortVersionString</key><string>0.2.0</string>
+<key>CFBundleVersion</key><string>2</string>
 <key>LSMinimumSystemVersion</key><string>26.2</string>
 <key>LSMultipleInstancesProhibited</key><true/>
 <key>NSHighResolutionCapable</key><true/>
 </dict></plist>
 PLIST
-swiftc -O -D NATIVE_MLX Sources/{Placement,Clipboard,Shortcut,main,Neural,Panel,Engine}.swift -o "$bin/VoiceBridgeNative"
+swiftc -O -D NATIVE_MLX Native/{ModelStore,Setup}.swift Sources/{Placement,Clipboard,Shortcut,main,Neural,Panel,Engine}.swift -o "$bin/VoiceBridgeNative"
 cp model-manifest.json "$lab/Notices.txt" "$res/"
 cp "$helper" "$lab"/Runtime/lib/{libmlx.dylib,libjaccl.dylib} "$bin/"
 # Keep non-executable Metal data in Resources for strict bundle signing.
 cp "$lab/Runtime/lib/mlx.metallib" "$res/"
 ln -s ../Resources/mlx.metallib "$bin/mlx.metallib"
 otool -l "$bin/NativeVoice" | grep -F 'path @executable_path (offset' >/dev/null
+# Finder copies may be installed for other accounts on the same Mac.
+chmod 755 "$bundle" "$app" "$bin" "$res" "$bin"/{libjaccl.dylib,libmlx.dylib,NativeVoice,VoiceBridgeNative}
+chmod 644 "$app/Info.plist" "$res"/*
+sign=(--force --sign "${VB_SIGN_IDENTITY:--}")
+if [[ -n "${VB_SIGN_IDENTITY:-}" ]]; then sign+=(--options runtime --timestamp); fi
 for code in "$bin"/{libjaccl.dylib,libmlx.dylib,NativeVoice}; do
-    codesign --force --sign - "$code"
+    codesign "${sign[@]}" "$code"
 done
-codesign --force --sign - "$bundle"
+codesign "${sign[@]}" "$bundle"
+chmod -R a+rX "$bundle"
 codesign --verify --deep --strict "$bundle"
 target="$out/Voice Bridge Native.app"
 [[ ! -L "$target" ]] || exit 1
