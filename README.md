@@ -19,6 +19,12 @@
   </p>
 </div>
 
+## About this experiment
+
+I built Voice Bridge as a personal, noncommercial experiment. I wanted to see if I could get Skydive to speak its replies in real time on my Mac.
+
+**Both editions are Mac-only.** I don’t maintain a Windows version. If you’d like to port Voice Bridge to Windows, you’re welcome to take it on.
+
 ## Choose your version
 
 | Edition | Get started | Qwen setup |
