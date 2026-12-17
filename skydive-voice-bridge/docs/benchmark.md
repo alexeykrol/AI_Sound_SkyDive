@@ -1,4 +1,37 @@
-# Local speech synthesis, December 16, 2026
+# Voice Bridge speech benchmarks
+
+## v0.2.0 release checks
+
+We selected the 8-bit MLX conversion of Qwen3-TTS-12Hz-0.6B-CustomVoice for its small local footprint, shared English and Russian worker, preset voices and streaming generation. A [pinned revision](https://huggingface.co/mlx-community/Qwen3-TTS-12Hz-0.6B-CustomVoice-8bit/tree/049ef77fe8816b536193c0c25f9a214d17921282) keeps the test setup reproducible. We tested whether this model met those needs. No other neural model or quantization was benchmarked head to head. The system voices offer a simpler installation.
+
+On the M4 Max described below we created a fresh Python 3.13 environment, installed the locked dependencies and reused a local copy of the pinned model. Both runs used Serena with one warm-up. Each run covered the same ten short Russian and ten short English inputs, including a repeated greeting in each language. [All 40 rows](release-0.2.0.csv) follow the order in [benchmark.py](../benchmark.py). The model configuration warning described below recurred. All requests produced nonempty finite audio data.
+
+| Streaming interval | Language | First PCM median | First PCM P95 | Median generation time | Median real-time factor |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 0.32 s (release) | Russian | 92 ms | 319 ms | 626 ms | 0.226 |
+| 0.32 s (release) | English | 115 ms | 449 ms | 476 ms | 0.241 |
+| 0.40 s (baseline rerun) | Russian | 113 ms | 484 ms | 613 ms | 0.222 |
+| 0.40 s (baseline rerun) | English | 97 ms | 409 ms | 396 ms | 0.227 |
+
+At 0.32 s the model took 3.54 s to load. The combined median real-time factor of 0.232 means generation took about 0.23 seconds per second of audio. First PCM measures when the first chunk becomes available to Python. Playback, leading silence, voice recognition and Skydive processing are excluded. With ten observations per language, nearest-rank P95 is the slowest observation. Timing varies across runs. The onset and continuity experiments below informed the 0.32 s choice.
+
+The four-voice comparison used synthetic Russian speech. Serena and Aiden were close on estimated onset. The samples let listeners compare delivery. We have no blinded preference scores, pronunciation error rates or basis for claiming one voice sounds most natural.
+
+### Reproduce the release checks
+
+From `skydive-voice-bridge/` after [installation](../../INSTALL.md), run
+
+```sh
+.venv/bin/python benchmark.py --interval 0.40
+.venv/bin/python benchmark.py --interval 0.32
+.venv/bin/python -m unittest test_output
+bash test-engines.sh
+".build/Voice Bridge.app/Contents/MacOS/VoiceBridge" --silent-test --clipboard-test
+```
+
+The local install passed signature verification and refused to overwrite an existing bundle. Ten audio unit tests passed. Silent checks covered saved preferences, layout, switching engines, bilingual requests and cancellation with restart. The clipboard test used a private pasteboard and locally dispatched shortcut events. It verified rejection of unmarked, empty, oversized and repeated items, preservation of the draft and foreground app, and three accepted submissions across macOS → Qwen → macOS. It did not exercise a physical keypress, read the user’s clipboard, or confirm audible playback.
+
+## Earlier measurements, December 16, 2026
 
 The test system was a Mac Studio M4 Max with 64 GiB of memory, macOS 26.7.1, Python 3.13.2 and mlx-audio 0.6.12. The model was MLX Qwen3-TTS 0.6B CustomVoice 8bit, with the revision pinned in `fetch-model.py`. Both weight files passed SHA-256 verification. Transformers warned about the configuration type, but the model and tokenizer loaded. Synthesis ran with `HF_HUB_OFFLINE` enabled. There was no separate test with the network disconnected.
 

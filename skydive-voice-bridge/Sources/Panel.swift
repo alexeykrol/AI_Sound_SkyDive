@@ -59,14 +59,16 @@ extension Bridge: NSTextViewDelegate {
         }
         return false
     }
-    func accepted(_ text:String) {
+    func accepted(_ text:String, background:Bool = false) {
         previous.text.string = text
-        input.string = ""
+        if !background { input.string = "" }
         refreshControls()
         resizePanel()
         previous.text.scrollRangeToVisible(NSRange(location:0,length:0))
-        window.makeFirstResponder(input)
-        restoreFocus()
+        if !background {
+            window.makeFirstResponder(input)
+            restoreFocus()
+        }
     }
     func resizePanel(initial:Bool = false) {
         let screen = (initial ? NSScreen.main : window.screen) ?? NSScreen.main!

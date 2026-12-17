@@ -17,7 +17,7 @@ final class Bridge: NSObject, NSApplicationDelegate, NSWindowDelegate {
     let systemLabel = NSTextField(labelWithString:"Milena / Samantha")
     let voices = NSPopUpButton()
     let replay = NSButton()
-    var compareTest: Bool { silent && CommandLine.arguments.contains("--compare-test") }
+    var compareTest: Bool { clipboardTest || (silent && CommandLine.arguments.contains("--compare-test")) }
     let preferences: UserDefaults = {
         if CommandLine.arguments.contains("--silent-test") {
             let token = ProcessInfo.processInfo.environment["VB_TEST_ID"].flatMap(UUID.init(uuidString:)) ?? UUID()
@@ -32,6 +32,11 @@ final class Bridge: NSObject, NSApplicationDelegate, NSWindowDelegate {
     var voiceCheck = CommandLine.arguments.contains("--voice-check")
     var cancelTest = CommandLine.arguments.contains("--cancel-test")
     let shortcut = Shortcut()
+    let speechShortcut = Shortcut(speech:true)
+    let speechStatus = NSMenuItem(title:"Speak VOICE: clipboard · ⌃⌥⌘S",action:nil,keyEquivalent:"")
+    var lastCopy: Int?
+    var clipboardTest: Bool { silent && CommandLine.arguments.contains("--clipboard-test") }
+    lazy var speechBoard = clipboardTest ? NSPasteboard.withUniqueName() : NSPasteboard.general
     var returnTo: NSRunningApplication?
     @objc func showPanel() {
         NSApp.unhide(nil)
@@ -49,6 +54,7 @@ final class Bridge: NSObject, NSApplicationDelegate, NSWindowDelegate {
             let entry = menu.addItem(withTitle:title,action:action,keyEquivalent:"")
             entry.target = self
         }
+        menu.addItem(speechStatus)
         menu.addItem(.separator())
         menu.addItem(withTitle:"Quit",action:#selector(NSApplication.terminate(_:)),keyEquivalent:"q")
         item.menu = menu
@@ -56,6 +62,7 @@ final class Bridge: NSObject, NSApplicationDelegate, NSWindowDelegate {
     let silent = CommandLine.arguments.contains("--silent-test")
     func setBusy(_ value: Bool) {
         busy = value
+        tray?.button?.title = value ? " #\(sequence)" : ""
         refreshControls()
     }
     func selected() {
@@ -79,8 +86,8 @@ final class Bridge: NSObject, NSApplicationDelegate, NSWindowDelegate {
         if line == "ready" {
             refreshControls()
             if compareTest {
-                precondition(replay.isEnabled && preferences.string(forKey:"engine") == "qwen")
-                repeatLast()
+                precondition((clipboardTest || replay.isEnabled) && preferences.string(forKey:"engine") == "qwen")
+                if clipboardTest { checkClipboard() } else { repeatLast() }
                 return
             }
             status.stringValue = "Ready"
@@ -115,11 +122,11 @@ final class Bridge: NSObject, NSApplicationDelegate, NSWindowDelegate {
                 if silent {
                     if fields[0] == "error" {exit(1)}
                     if compareTest {
-                        precondition(sequence == 2 && replay.isEnabled)
+                        precondition(sequence == 2 && (clipboardTest || replay.isEnabled))
                         engines.selectedSegment = 0
                         saveChoice()
                         precondition(neural.ready && systemVoice)
-                        repeatLast()
+                        if clipboardTest { checkClipboard() } else { repeatLast() }
                         return
                     }
                     if sequence == 1 {
@@ -188,8 +195,13 @@ final class Bridge: NSObject, NSApplicationDelegate, NSWindowDelegate {
                 engines.selectedSegment = 0
                 precondition(systemVoice && neural.process == nil)
                 selected()
-                input.string = "Проверяем голос на одной и той же фразе."
-                speak()
+                if clipboardTest {
+                    precondition(installSpeechShortcut() == noErr)
+                    checkClipboard()
+                } else {
+                    input.string = "Проверяем голос на одной и той же фразе."
+                    speak()
+                }
                 precondition(busy && !engines.isEnabled)
             } else {
                 engines.selectedSegment = 1
@@ -217,7 +229,7 @@ final class Bridge: NSObject, NSApplicationDelegate, NSWindowDelegate {
     @objc func speak() {
         submit(input.string)
     }
-    func submit(_ raw:String) {
+    func submit(_ raw:String, background:Bool = false) {
         let text = raw.trimmingCharacters(in:.whitespacesAndNewlines)
         guard !text.isEmpty else {return}
         guard player == nil, !busy else {return}
@@ -231,7 +243,7 @@ final class Bridge: NSObject, NSApplicationDelegate, NSWindowDelegate {
                 try neural.send(text,id:sequence,voice:voices.titleOfSelectedItem!,language:voice=="Milena" ? "Russian":"English")
                 setBusy(true)
                 status.stringValue = "Synthesizing #\(sequence)"
-                accepted(text)
+                accepted(text, background:background)
             } catch {
                 neural.stop()
                 refreshControls()
@@ -279,12 +291,12 @@ final class Bridge: NSObject, NSApplicationDelegate, NSWindowDelegate {
         do {
             try process.run()
             player = process
-            setBusy(true)
             sequence += 1
+            setBusy(true)
             status.stringValue = "Speaking #\(sequence) · \(voice)"
             try pipe.fileHandleForWriting.write(contentsOf:Data(text.utf8))
             try pipe.fileHandleForWriting.close()
-            accepted(text)
+            accepted(text, background:background)
         } catch {
             stop()
             status.stringValue = "Couldn’t start synthesis"
@@ -311,6 +323,8 @@ final class Bridge: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
     func applicationWillTerminate(_ notification: Notification) {
         shortcut.unregister()
+        speechShortcut.unregister()
+        if clipboardTest { speechBoard.releaseGlobally() }
         closing = true
         neural.stop()
         stop()

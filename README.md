@@ -4,11 +4,13 @@
   <p><strong>Hear English and Russian replies on your Mac.</strong><br>
   Use macOS voices or run Qwen3-TTS locally on Apple silicon.</p>
   <p>
-    <a href="https://github.com/alexeykrol/AI_Sound_SkyDive/releases/tag/v0.1.0"><img alt="Version 0.1.0 · Pre-release" src="https://img.shields.io/badge/v0.1.0-Pre--release-6554DB?style=for-the-badge&amp;logo=github&amp;labelColor=252147"></a>
-    <a href="https://github.com/alexeykrol/AI_Sound_SkyDive/archive/refs/tags/v0.1.0.zip"><img alt="Download source ZIP" src="https://img.shields.io/badge/Download-Source_ZIP-62E8C0?style=for-the-badge&amp;labelColor=252147"></a>
+    <a href="https://github.com/alexeykrol/AI_Sound_SkyDive/releases/tag/v0.2.0"><img alt="Version 0.2.0 · Release" src="https://img.shields.io/badge/v0.2.0-Release-6554DB?style=for-the-badge&amp;logo=github&amp;labelColor=252147"></a>
+    <a href="https://github.com/alexeykrol/AI_Sound_SkyDive/releases/download/v0.2.0/Voice-Bridge-0.2.0-source.zip"><img alt="Download source ZIP" src="https://img.shields.io/badge/Download-Source_ZIP-62E8C0?style=for-the-badge&amp;labelColor=252147"></a>
   </p>
   <p>
     <a href="#quick-start">Quick start</a> ·
+    <a href="INSTALL.md">Installation</a> ·
+    <a href="#why-qwen3-tts">Model &amp; tests</a> ·
     <a href="#voice-samples">Voice samples</a> ·
     <a href="#use-it-with-skydive">Skydive setup</a> ·
     <a href="https://github.com/alexeykrol/AI_Sound_SkyDive/releases">All releases</a> ·
@@ -16,46 +18,50 @@
   </p>
 </div>
 
-Press <kbd>⌃</kbd> + <kbd>⌥</kbd> + <kbd>⌘</kbd> + <kbd>V</kbd> to bring up a speech panel from any app. Type a reply or ask Skydive to enter one. Press **Return** to hear it. Voice Bridge then tries to return focus to the app you were using.
+## Two ways to speak
 
-**How replies reach the speaker.** The panel must have focus. It speaks the text submitted to it and cannot identify the sender. Skydive’s floating annotations are not read automatically. The [discovery report](skydive-voice-bridge/docs/discovery.md) explains how we tested this distinction.
+| Shortcut | What happens |
+| --- | --- |
+| **⌃⌥⌘V** · Control + Option + Command + V | Opens a focused panel. Enter a reply and press Return. Voice Bridge then tries to return focus to the previous app. |
+| **⌃⌥⌘S** · Control + Option + Command + S | Speaks a clipboard item beginning with `VOICE:` without opening the panel, replacing a draft or changing the foreground app. |
+
+Try copying `VOICE: Welcome to Voice Bridge.` and pressing **⌃⌥⌘S**. The prefix is silent. The app reads the clipboard only on request and ignores a second request for the same accepted clipboard version during that session. Copy the text again to repeat it.
+
+**Check what you copy.** Any app can supply a marked message. Voice Bridge cannot identify the sender or automatically read Skydive’s floating annotations. The [discovery report](skydive-voice-bridge/docs/discovery.md) explains the experiments behind this design.
 
 ## Quick start
 
-[Download the source ZIP](https://github.com/alexeykrol/AI_Sound_SkyDive/archive/refs/tags/v0.1.0.zip), extract it, and open Terminal in the extracted folder. This preview ships as source code. You build the app on your Mac.
+[Download the v0.2.0 source installer](https://github.com/alexeykrol/AI_Sound_SkyDive/releases/download/v0.2.0/Voice-Bridge-0.2.0-source.zip) · [Requirements, setup and troubleshooting](INSTALL.md)
 
-The project was tested on an Apple Silicon Mac running macOS 26.7.1. The native build needs the Xcode Command Line Tools. For system speech, check that the Samantha (English) and Milena (Russian) voices are installed.
-
-From the repository root, run
+Use an Apple silicon Mac with Xcode Command Line Tools. We tested macOS 26.7.1. For built-in speech, install Samantha for English and Milena for Russian. Extract the ZIP into a permanent location and open Terminal in the folder containing `install.sh`.
 
 ```sh
-cd skydive-voice-bridge
-bash build-voice.sh
-open ".build/Voice Bridge.app"
+bash install.sh
+open "$HOME/Applications/Voice Bridge.app"
 ```
 
-1. Select **macOS** at the top of the panel. A fresh install defaults to Qwen with Serena, so a model error is possible before switching.
-2. Wait for **Ready**. Enter a short sentence in **Text to speak** and press **Return**.
-3. Close the window with the red button. Press **⌃⌥⌘V** to bring it back, or use the waveform icon in the menu bar.
-
-Closing the window keeps the app running. Use **⌘Q** to quit. Start it manually after signing in. The shortcut works only while the app is running.
+Select **macOS** for your first test if you have not installed Qwen. A fresh profile defaults to Qwen with Serena. Once the panel says **Ready**, type a sentence and press Return. Closing the window keeps the app running. Use **⌘Q** to quit.
 
 ## Add local neural speech
 
-Qwen uses a persistent Python worker and a pinned [Qwen3-TTS 0.6B model](https://huggingface.co/mlx-community/Qwen3-TTS-12Hz-0.6B-CustomVoice-8bit/tree/049ef77fe8816b536193c0c25f9a214d17921282). Allow about 2 GB for the model download, plus space for the Python environment. Quit Voice Bridge before setup.
+Follow the [Qwen installation steps](INSTALL.md#4-optional-qwen-setup). You need native Python 3.13 and space for the model and its dependencies. After setup, select Qwen and wait for the model to warm up. Compare voices with **Replay**. Switching to macOS leaves the model warm until you quit.
 
-Run these commands from `skydive-voice-bridge/` with native arm64 Python 3.13.
+## Why Qwen3-TTS
 
-```sh
-python3.13 -m venv .venv
-.venv/bin/python -m pip install pip==26.3.1
-.venv/bin/python -m pip install -r requirements.lock
-.venv/bin/python fetch-model.py
-bash build-voice.sh
-open ".build/Voice Bridge.app"
-```
+We chose [Qwen3-TTS-12Hz-0.6B-CustomVoice-8bit](https://huggingface.co/mlx-community/Qwen3-TTS-12Hz-0.6B-CustomVoice-8bit/tree/049ef77fe8816b536193c0c25f9a214d17921282) through **MLX Audio 0.6.12**. One local worker can speak both languages, stream audio while it generates the rest of a reply, and switch between four preset voices. The model occupies about 1.8 GiB on disk. Speech synthesis needs no API key or paid speech service.
 
-Select **Qwen** and wait for the model to warm up. Compare the same sentence with **Replay** after switching voices. The app remembers your engine and voice. Switching to macOS keeps an already loaded model warm until you quit. If Qwen fails, select macOS manually.
+In the v0.2.0 test on an M4 Max, a warmed-up Serena worker produced the following results with the shipping 0.32 s streaming interval.
+
+| Input | Median time to first audio buffer | Median generation time per second of speech |
+| --- | ---: | ---: |
+| 10 Russian phrases | 92 ms | 226 ms |
+| 10 English phrases | 115 ms | 241 ms |
+
+These measurements start when synthesis begins. They exclude Skydive processing, leading silence and speaker latency. The 20 short phrases tested here do not predict cold-start performance or long-form narration.
+
+**Why Serena?** It was one of the two quickest voices in our eight-phrase Russian test. Estimated median onset was 127.5 ms for Serena and 126.5 ms for Aiden. That difference is too small to rank them. We kept Serena as the default and included samples so you can judge pronunciation and tone yourself. We did not run a blind listening study or compare the larger 1.7B model.
+
+[Read the test methods and results](skydive-voice-bridge/docs/benchmark.md) · [Inspect the release measurements](skydive-voice-bridge/docs/release-0.2.0.csv)
 
 ## Voice samples
 
@@ -63,7 +69,7 @@ Select **Qwen** and wait for the model to warm up. Compare the same sentence wit
 
 ## Use it with Skydive
 
-Copy the [routing instructions](skydive-voice-bridge/docs/skydive-voice-instructions.txt) into **ChatGPT → Settings → Skydive → Custom instructions**. The file itself does not change your settings. Ask Skydive for a short spoken reply and check that the expected text appears in Voice Bridge before relying on the shortcut.
+For the focused panel, copy the [routing instructions](skydive-voice-bridge/docs/skydive-voice-instructions.txt) into **ChatGPT → Settings → Skydive → Custom instructions**. The file itself does not change your settings. The clipboard shortcut is a separate manual option. Automatic clipboard routing by Skydive has not been verified. Ask Skydive for a short spoken reply and check that the expected text appears in Voice Bridge before relying on the shortcut.
 
 Use headphones when Skydive’s microphone is active. Sound from speakers may be interpreted as another command. The Qwen worker loads local weights with Hugging Face offline mode enabled. Skydive has its own screen access, connectivity, and usage requirements. Custom instructions do not change screen sharing permissions.
 
@@ -90,16 +96,15 @@ Run from `skydive-voice-bridge/` after setting up Qwen. Quit any running copy fi
 ```sh
 .venv/bin/python -m unittest test_output
 bash test-engines.sh
+".build/Voice Bridge.app/Contents/MacOS/VoiceBridge" --silent-test --clipboard-test
 ".build/Voice Bridge.app/Contents/MacOS/VoiceBridge" --silent-test --hotkey-test
 ```
 
-To reproduce the bilingual timing study, run `.venv/bin/python benchmark.py`. It prints measurements to the terminal. The [benchmark notes](skydive-voice-bridge/docs/benchmark.md) explain why time to the first audio buffer can be shorter than the delay you hear.
+To reproduce the bilingual timing study, run `.venv/bin/python benchmark.py --interval 0.32`. It prints measurements to the terminal. The [benchmark notes](skydive-voice-bridge/docs/benchmark.md) explain why time to the first audio buffer can be shorter than the delay you hear.
 
-## Installation and removal
+## Updates and removal
 
-You can copy the built app to Applications. The build embeds the absolute project path for the worker. Keep the project, `.venv`, and model in place. Rebuild after moving the project and run only one copy at a time.
-
-To uninstall, quit the app, remove the installed copy and any routing instructions you added, then remove the project’s `.build` and `.venv` directories if you no longer need their contents.
+See [Upgrading](INSTALL.md#upgrading) and [Removal](INSTALL.md#removal). Keep the extracted project folder in place for the Qwen worker.
 
 ## Contributors
 

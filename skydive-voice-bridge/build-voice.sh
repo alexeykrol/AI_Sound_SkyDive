@@ -14,11 +14,12 @@ cat > "$app/Info.plist" <<'PLIST'
 <key>CFBundleIdentifier</key><string>local.aisound.VoiceBridgeNeural</string>
 <key>CFBundleExecutable</key><string>VoiceBridge</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleVersion</key><string>3</string>
+<key>CFBundleShortVersionString</key><string>0.2.0</string>
+<key>CFBundleVersion</key><string>4</string>
 <key>LSMultipleInstancesProhibited</key><true/>
 <key>NSHighResolutionCapable</key><true/>
 </dict></plist>
 PLIST
 plutil -insert VoiceBridgeRuntime -string "$(pwd -P)" "$app/Info.plist"
-swiftc Sources/Shortcut.swift Sources/main.swift Sources/Neural.swift Sources/Panel.swift Sources/Engine.swift -o "$app/MacOS/VoiceBridge"
+swiftc Sources/Clipboard.swift Sources/Shortcut.swift Sources/main.swift Sources/Neural.swift Sources/Panel.swift Sources/Engine.swift -o "$app/MacOS/VoiceBridge"
 codesign --force --sign - "$bundle"

@@ -2,12 +2,18 @@ import Cocoa
 import Carbon.HIToolbox
 
 final class Shortcut {
-    private let identifier = EventHotKeyID(signature: 0x56425247, id: 1) // VBRG
+    private let identifier: EventHotKeyID
+    private let keyCode: UInt32
+
+    init(speech: Bool = false) {
+        identifier = EventHotKeyID(signature: 0x56425247, id: speech ? 2 : 1)
+        keyCode = UInt32(speech ? kVK_ANSI_S : kVK_ANSI_V)
+    }
     private var key: EventHotKeyRef?
     private var handler: EventHandlerRef?
     var action: (() -> Void)?
 
-    func register() -> OSStatus {
+    func register(localTestOnly: Bool = false) -> OSStatus {
         var type = EventTypeSpec(eventClass: OSType(kEventClassKeyboard),
                                  eventKind: UInt32(kEventHotKeyPressed))
         let target = GetApplicationEventTarget()
@@ -23,7 +29,9 @@ final class Shortcut {
             return noErr
         }, 1, &type, Unmanaged.passUnretained(self).toOpaque(), &handler)
         guard result == noErr else { return result }
-        let status = RegisterEventHotKey(UInt32(kVK_ANSI_V), UInt32(controlKey | optionKey | cmdKey),
+        // Local test dispatch uses the Carbon handler without taking a global shortcut.
+        if localTestOnly { return noErr }
+        let status = RegisterEventHotKey(keyCode, UInt32(controlKey | optionKey | cmdKey),
                                          identifier, target, 0, &key)
         if status != noErr { unregister() }
         return status
@@ -59,10 +67,15 @@ extension Bridge {
             }
             self.showPanel()
         }
+        let speechCode = installSpeechShortcut()
         let code = shortcut.register()
         let label = code == noErr ? "⌃⌥⌘V" : "⌃⌥⌘V unavailable (\(code))"
         hint.stringValue = "Enter to speak · " + label
         tray?.button?.toolTip = "Voice Bridge · " + label
+        if speechCode != noErr {
+            tray?.button?.toolTip = "⌃⌥⌘S unavailable (\(speechCode))"
+            speechStatus.title = "⌃⌥⌘S unavailable (\(speechCode))"
+        }
         if silent && CommandLine.arguments.contains("--hotkey-test") {
             precondition(code == noErr)
             checkShortcut()

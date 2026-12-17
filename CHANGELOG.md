@@ -1,5 +1,11 @@
 # Release history
 
+## [v0.2.0](https://github.com/alexeykrol/AI_Sound_SkyDive/releases/tag/v0.2.0) · Background speech
+
+- Copy one text item beginning with `VOICE:` and press **⌃⌥⌘S** to speak it while the panel stays hidden. The shortcut preserves the draft and clipboard. Check the menu for the submission status.
+- Use [the local installer](INSTALL.md) to build and install the app in your personal Applications folder.
+- Compare [bilingual synthesis measurements](skydive-voice-bridge/docs/release-0.2.0.csv) and reproduce the release streaming interval with `benchmark.py --interval 0.32`.
+
 ## [v0.1.0](https://github.com/alexeykrol/AI_Sound_SkyDive/releases/tag/v0.1.0) · Pre-release
 
 First public source preview for macOS on Apple silicon.
