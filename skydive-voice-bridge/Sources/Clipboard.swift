@@ -2,6 +2,12 @@ import Cocoa
 
 extension Bridge {
     func installSpeechShortcut() -> OSStatus {
+        if clipboardTest {
+            speechBoard.clearContents()
+            precondition(speechBoard.setString("VOICE: stale", forType:.string))
+        }
+        // Do not speak a message left on the pasteboard before app startup.
+        lastCopy = speechBoard.changeCount
         speechShortcut.action = { [weak self] in self?.speakCopy() }
         return speechShortcut.register(localTestOnly: clipboardTest)
     }
@@ -14,7 +20,12 @@ extension Bridge {
             speechStatus.title = "⌃⌥⌘S · Engine busy or unavailable"
             return
         }
-        guard version != lastCopy, board.pasteboardItems?.count == 1,
+        let hiddenTypes: Set<String> = [
+            "org.nspasteboard.ConcealedType", "org.nspasteboard.TransientType",
+            "com.agilebits.onepassword", "PasswordPboardType"
+        ]
+        guard version != lastCopy, let items = board.pasteboardItems, items.count == 1,
+              hiddenTypes.isDisjoint(with:items[0].types.map { $0.rawValue }),
               let raw = board.string(forType:.string), raw.hasPrefix("VOICE:"),
               board.changeCount == version else {
             speechStatus.title = "⌃⌥⌘S · Copy a new VOICE: message"
@@ -44,10 +55,21 @@ extension Bridge {
             precondition(board.setString(value,forType:.string))
             speechShortcut.testDispatch()
         }
-        if before > 0 {
+        speechShortcut.testDispatch()
+        precondition(!busy && sequence == before)
+        for flag in ["org.nspasteboard.ConcealedType", "org.nspasteboard.TransientType"] {
+            board.clearContents()
+            precondition(board.setString("VOICE: private", forType:.string))
+            precondition(board.setData(Data(), forType:NSPasteboard.PasteboardType(flag)))
             speechShortcut.testDispatch()
             precondition(!busy && sequence == before)
         }
+        board.clearContents()
+        let pair = [NSPasteboardItem(), NSPasteboardItem()]
+        for item in pair { precondition(item.setString("VOICE: multiple", forType:.string)) }
+        precondition(board.writeObjects(pair))
+        speechShortcut.testDispatch()
+        precondition(!busy && sequence == before)
         input.string = "keep this draft"
         copy("unrelated")
         copy("VOICE: ")

@@ -21,11 +21,13 @@ func describe(_ text:String) -> String {
     "length=\(text.count) marker=\(markers.contains(text))"
 }
 func inspect(_ e:AXUIElement, depth:Int = 0) {
-    guard depth < 10 else { return }
+    var owner:pid_t = 0
+    guard depth < 10, !app.isTerminated, AXUIElementGetPid(e,&owner) == .success, owner == pid else { return }
     let role:String = attr(e,"AXRole") ?? "?"
-    if ["AXTextField","AXTextArea","AXComboBox","AXApplication"].contains(role) {return}
+    let sub:String = attr(e,"AXSubrole") ?? ""
+    if ["AXTextField","AXTextArea","AXComboBox","AXApplication"].contains(role) || sub == "AXSecureTextField" {return}
     var fields = [String]()
-    for key in ["AXValue","AXTitle","AXDescription","AXHelp","AXLabel","AXSelectedText","AXIdentifier"] {
+    for key in ["AXValue","AXTitle","AXDescription","AXHelp","AXLabel","AXIdentifier"] {
         if let v:String = attr(e,key), !v.isEmpty {fields.append(key+" "+describe(v))}
     }
     if !fields.isEmpty {print(role,fields)}

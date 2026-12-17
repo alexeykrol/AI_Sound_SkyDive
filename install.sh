@@ -1,6 +1,7 @@
 #!/bin/bash
 # Build on the destination Mac so the worker path points at this checkout.
 set -euo pipefail
+umask 077
 cd "$(dirname "$0")/skydive-voice-bridge"
 if [[ "$(uname -s)" != Darwin || "$(uname -m)" != arm64 ]]; then
     echo "Use a native Apple silicon Terminal on macOS." >&2
@@ -20,6 +21,8 @@ unset VB_BUILD_DIR
 bash build-voice.sh
 codesign --verify --strict ".build/Voice Bridge.app"
 mkdir -p "$folder"
+# Atomically reserve the destination before copying. Never merge into an existing app.
+mkdir "$target"
 ditto ".build/Voice Bridge.app" "$target"
 codesign --verify --strict "$target"
 echo "Installed at $target"

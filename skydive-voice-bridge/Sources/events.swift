@@ -14,26 +14,38 @@ guard args.count >= 2, let pid = Int32(args[1]), let app = NSRunningApplication(
       })
 else { print("Expected Skydive or SkydiveHelper PID"); exit(2) }
 guard AXIsProcessTrusted() else { print("Accessibility permission required"); exit(3) }
+let observedApp = app
+let observedPID = pid
 let root = AXUIElementCreateApplication(pid)
 AXUIElementSetMessagingTimeout(root,0.4)
 let markers = ["83","Маяк","маяк","Маяк.","Lighthouse"]
 func describe(_ text:String) -> String {
     "length=\(text.count) marker=\(markers.contains(text))"
 }
-func inspect(_ e:AXUIElement, depth:Int = 0) {
-    guard depth < 10 else { return }
+func inspect(_ e:AXUIElement) {
+    var remaining = 250
+    scan(e,depth:0,remaining:&remaining)
+}
+func scan(_ e:AXUIElement, depth:Int, remaining:inout Int) {
+    guard remaining > 0 else {return}
+    remaining -= 1
+    var owner:pid_t = 0
+    guard depth < 10, !observedApp.isTerminated, AXUIElementGetPid(e,&owner) == .success, owner == observedPID else { return }
     let role:String = attr(e,"AXRole") ?? "?"
-    if ["AXTextField","AXTextArea","AXComboBox","AXApplication"].contains(role) {return}
+    let sub:String = attr(e,"AXSubrole") ?? ""
+    if ["AXTextField","AXTextArea","AXComboBox","AXApplication"].contains(role) || sub == "AXSecureTextField" {return}
     var fields = [String]()
-    for key in ["AXValue","AXTitle","AXDescription","AXHelp","AXLabel","AXSelectedText","AXIdentifier"] {
+    for key in ["AXValue","AXTitle","AXDescription","AXHelp","AXLabel","AXIdentifier"] {
         if let v:String = attr(e,key), !v.isEmpty {fields.append(key+" "+describe(v))}
     }
     if !fields.isEmpty {print(role,fields)}
     let children:[AXUIElement] = attr(e,"AXChildren") ?? []
-    for child in children.prefix(40) {inspect(child,depth:depth+1)}
+    for child in children.prefix(40) {scan(child,depth:depth+1,remaining:&remaining)}
 }
 var observer: AXObserver?
 guard AXObserverCreateWithInfoCallback(pid,{ _,e,name,data,_ in
+    var owner:pid_t = 0
+    guard !observedApp.isTerminated, AXUIElementGetPid(e,&owner) == .success, owner == observedPID else {return}
     print(Date(),name)
     if let s = (data as NSDictionary)["AXAnnouncementKey"] as? String {print("announcement",describe(s))}
     inspect(e)

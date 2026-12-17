@@ -5,6 +5,8 @@ import Vision
 @main struct Probe {
     static func main() async throws {
         _ = NSApplication.shared
+        // ScreenCaptureKit callbacks may stall beyond the polling deadline.
+        alarm(CommandLine.arguments.contains("--watch") ? 165 : 20)
         guard CGPreflightScreenCaptureAccess() else { print("Screen Recording unavailable"); return }
         let end = ProcessInfo.processInfo.systemUptime + (CommandLine.arguments.contains("--watch") ? 150 : 0)
         var last = [CGWindowID:String]()

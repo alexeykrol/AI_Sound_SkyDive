@@ -94,3 +94,10 @@ For Skydive 26.1214.1002552, inspection of the installed app directories, Applic
 [OpenAI Help](https://help.openai.com/en/articles/20001745-using-skydive-on-your-mac) describes ChatGPT → Settings → Skydive → Custom instructions → Edit. The [Skydive guide](https://learn.chatgpt.com/docs/features/skydive) also describes memory and combined audio and video input. The review found no guarantee that instructions reload after compaction. The [Codex guide](https://developers.openai.com/codex/guides/agents-md/) describes how Codex collects instructions at startup. It does not establish the same behavior for Skydive.
 
 The [architecture overview](https://openai.com/index/meet-skydive/) describes continuous desktop streaming. Asking Skydive to consider the screen only on request guides behavior. It does not disable capture, guarantee privacy or establish cost savings. Voice Bridge itself currently requires interaction with a visible window. The [instruction text](skydive-voice-instructions.txt) was prepared for the user settings field. Automatic file loading and persistence in settings remain unconfirmed.
+
+
+## Diagnostic boundaries after review
+
+These are standalone research utilities. The app build excludes them. By default `pulse` limits event subscriptions and reported geometry to Skydive and its helper. Use `pulse --all-visible` only in a controlled session to include other visible apps in the metadata comparison. The system window list can contain unrelated window metadata. No third-party notification payloads are requested by this comparison. Keep logs private.
+
+For the Notes control, use an isolated test note, focus its editor before starting and do not switch notes while observing. Both probes pin the editor and bound the text length. Notes can reuse an editor for different notes. Run `notes-summary.py NOTES_PID [COMPARISON_PID ...]` on the resulting logs. The OCR probes are separate, optional screen capture tools.

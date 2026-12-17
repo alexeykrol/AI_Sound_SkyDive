@@ -19,7 +19,11 @@ AXUIElementSetMessagingTimeout(root,0.4)
 func snapshot(){
     let list = CGWindowListCopyWindowInfo([.optionOnScreenOnly,.excludeDesktopElements],0) as? [[String:Any]] ?? []
     for w in list where w["kCGWindowOwnerPID"] as? Int32 == pid {
-        print(w["kCGWindowNumber"]!,w["kCGWindowLayer"]!,CGRect(dictionaryRepresentation:w["kCGWindowBounds"] as! CFDictionary)!)
+        guard let number = w["kCGWindowNumber"] as? Int,
+              let layer = w["kCGWindowLayer"] as? Int,
+              let bounds = w["kCGWindowBounds"] as? NSDictionary,
+              let frame = CGRect(dictionaryRepresentation:bounds) else {continue}
+        print(number,layer,frame)
     }
     let windows:[AXUIElement] = attr(root,"AXWindows") ?? []
     for w in windows {

@@ -30,7 +30,9 @@ let start = ProcessInfo.processInfo.systemUptime
 let fixtures = ["83", "57", "72", "91", "64", "38", "76", "53", "89"]
 var last = "", count = 0
 func scan(_ e: AXUIElement,_ path:String,_ depth:Int) -> String {
-    guard depth < 18, count < 250 else { return "" }
+    var owner:pid_t = 0
+    guard depth < 18, count < 250, !app.isTerminated,
+          AXUIElementGetPid(e,&owner) == .success, owner == pid else { return "" }
     count += 1
     let role:String = attr(e,"AXRole") ?? "?"
     let sub:String = attr(e,"AXSubrole") ?? ""

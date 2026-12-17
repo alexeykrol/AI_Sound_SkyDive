@@ -18,6 +18,8 @@
   </p>
 </div>
 
+> [Security review and validation](SECURITY.md) covers changes in this checkout. The v0.2.0 download below predates those changes. Build from this checkout to test the fixes.
+
 ## Two ways to speak
 
 | Shortcut | What happens |
@@ -25,9 +27,9 @@
 | **⌃⌥⌘V** · Control + Option + Command + V | Opens a focused panel. Enter a reply and press Return. Voice Bridge then tries to return focus to the previous app. |
 | **⌃⌥⌘S** · Control + Option + Command + S | Speaks a clipboard item beginning with `VOICE:` without opening the panel, replacing a draft or changing the foreground app. |
 
-Try copying `VOICE: Welcome to Voice Bridge.` and pressing **⌃⌥⌘S**. The prefix is silent. The app reads the clipboard only on request and ignores a second request for the same accepted clipboard version during that session. Copy the text again to repeat it.
+Try copying `VOICE: Welcome to Voice Bridge.` and pressing **⌃⌥⌘S**. The prefix is silent. The app records the clipboard change count on launch, reads its text only on request and ignores a second request for the same accepted clipboard version during that session. Copy the text again to repeat it.
 
-**Check what you copy.** Any app can supply a marked message. Voice Bridge cannot identify the sender or automatically read Skydive’s floating annotations. The [discovery report](skydive-voice-bridge/docs/discovery.md) explains the experiments behind this design.
+**Check what you copy.** Any app can supply a marked message. Voice Bridge cannot identify the sender or automatically read Skydive’s floating annotations. Copy the message after launching Voice Bridge. Concealed and transient clipboard items are skipped. The [discovery report](skydive-voice-bridge/docs/discovery.md) explains the experiments behind this design.
 
 ## Quick start
 

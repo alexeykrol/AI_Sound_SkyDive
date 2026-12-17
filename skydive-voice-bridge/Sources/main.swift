@@ -19,7 +19,7 @@ final class Bridge: NSObject, NSApplicationDelegate, NSWindowDelegate {
     let replay = NSButton()
     var compareTest: Bool { clipboardTest || (silent && CommandLine.arguments.contains("--compare-test")) }
     let preferences: UserDefaults = {
-        if CommandLine.arguments.contains("--silent-test") {
+        if CommandLine.arguments.contains("--silent-test") || CommandLine.arguments.contains("--layout-test") {
             let token = ProcessInfo.processInfo.environment["VB_TEST_ID"].flatMap(UUID.init(uuidString:)) ?? UUID()
             return UserDefaults(suiteName:"local.aisound.tests."+token.uuidString)!
         }
@@ -73,7 +73,10 @@ final class Bridge: NSObject, NSApplicationDelegate, NSWindowDelegate {
         } else if !neural.ready {
             status.stringValue = "Loading model…"
             do { try neural.start(silent:silent) }
-            catch { status.stringValue = "Qwen unavailable" }
+            catch {
+                status.stringValue = "Qwen unavailable"
+                if silent { exit(1) }
+            }
         } else { status.stringValue = "Ready" }
         window.makeFirstResponder(input)
     }
@@ -254,6 +257,7 @@ final class Bridge: NSObject, NSApplicationDelegate, NSWindowDelegate {
         guard !silent || compareTest else {exit(2)}
         let process = Process()
         process.executableURL = URL(fileURLWithPath:"/usr/bin/say")
+        process.environment = ["PATH":"/usr/bin:/bin","HOME":NSHomeDirectory(),"LANG":"en_US.UTF-8"]
         process.arguments = ["-v",voice,"-f","-"]
         let testFile = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString+".aiff")
         if silent {process.arguments! += ["-o",testFile.path]}

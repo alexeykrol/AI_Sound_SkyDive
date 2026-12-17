@@ -1,6 +1,6 @@
 # Install Voice Bridge 0.2.0
 
-This release builds a native app on your Mac. The download contains the source, an installation script and four short speech samples. It does not contain a prebuilt binary, Python environment or neural model.
+This checkout builds a native app on your Mac. The download contains the source, an installation script and four short speech samples. It does not contain a prebuilt binary, Python environment or neural model.
 
 ## Requirements
 
@@ -27,8 +27,8 @@ Expect `arm64`, a compiler path and the voices you intend to use. If the develop
 
 ## 2. Build and install
 
-1. [Download Voice Bridge 0.2.0](https://github.com/alexeykrol/AI_Sound_SkyDive/releases/download/v0.2.0/Voice-Bridge-0.2.0-source.zip) and extract the ZIP once.
-2. Keep the extracted folder in a permanent, user-owned location. The app records its path to locate the optional neural worker. Only use a folder you trust.
+1. Use the source folder containing this guide. The published v0.2.0 archive predates the local security changes and has its own installation instructions.
+2. Keep the extracted folder in a permanent, user-owned location. The app records its path and directory identity to locate Python and model weights. The worker scripts are bundled when you build. Only use a folder you trust.
 3. In Terminal, type `cd ` with a trailing space, drag the extracted folder into Terminal, and press Return. You should be in the folder containing `install.sh`.
 4. Run the following commands.
 
@@ -52,7 +52,7 @@ When the panel says **Ready**, type a sentence and press Return. Use **Stop Spea
 VOICE: This is a test of background speech.
 ```
 
-You should hear just the sentence. Inspect the waveform menu for the accepted message number or an explanation. Copying alone never starts speech. The shortcut checks the clipboard on demand and leaves it intact. The same accepted clipboard version is ignored until copied again within that app session. An older marked item can still be spoken after launch. Check the clipboard before using the shortcut. Any app can supply the prefix.
+You should hear just the sentence. Inspect the waveform menu for the accepted message number or an explanation. Copying alone never starts speech. The shortcut checks the clipboard on demand and leaves it intact. The same accepted clipboard version is ignored until copied again within that app session. Items already on the clipboard at launch and items marked as concealed or transient are skipped. Check the clipboard before using the shortcut. Any app can supply the prefix.
 
 ## 4. Optional Qwen setup
 
@@ -62,14 +62,14 @@ Quit Voice Bridge with Command + Q. From the same extracted folder run
 cd skydive-voice-bridge
 python3.13 -c 'import platform; assert platform.machine() == "arm64"'
 python3.13 -m venv .venv
-.venv/bin/python -m pip install pip==26.3.1
-.venv/bin/python -m pip install -r requirements.lock
+.venv/bin/python -m pip install --only-binary=:all: --require-hashes -r bootstrap.lock
+.venv/bin/python -m pip install --only-binary=:all: --require-hashes -r requirements.lock
 .venv/bin/python -m pip check
 .venv/bin/python fetch-model.py
 open "$HOME/Applications/Voice Bridge.app"
 ```
 
-The pip version matters. The bundled pip 25.0 failed to parse package metadata during our clean setup. The fetcher checks downloaded files against the pinned Hugging Face revision. Re-running it skips verified files. Select **Qwen**, wait for **Ready**, then try **Replay** with different voices. A cold start can take several seconds. No speech API key is required.
+The pip version matters. The bundled pip 25.0 failed to parse package metadata during our clean setup. Use a new environment. The locks contain hashes for native CPython 3.13 wheels. The fetcher and worker verify model files against the bundled SHA-256 manifest. Re-running it skips verified files. Select **Qwen**, wait for **Ready**, then try **Replay** with different voices. A cold start can take several seconds. No speech API key is required.
 
 ## Troubleshooting
 
@@ -78,7 +78,7 @@ The pip version matters. The bundled pip 25.0 failed to parse package metadata d
 | No sound | Check the default output device and volume. Try the panel with macOS selected and confirm the required voice is installed. |
 | Shortcut unavailable | Check the waveform menu for a conflict. Quit other copies and check whether another app owns the shortcut. |
 | Clipboard message rejected | Use one plain-text item starting exactly with uppercase `VOICE:`. The trimmed message must contain 1–3,000 UTF-8 bytes. A busy engine does not queue a second request. |
-| Qwen fails to start | Verify the original project path, Python environment and model folder. Use macOS while diagnosing. |
+| Qwen fails to start | Keep the original project directory, .venv, .venv/bin and .build owned by you and closed to group and public writes. Rebuild after replacing the project folder. Re-run the fetcher to restore changed model files. Use macOS while diagnosing. |
 | Skydive shows text without speech | An on-screen annotation does not reach the app. Test manual entry first, then check the [routing instructions](skydive-voice-bridge/docs/skydive-voice-instructions.txt). |
 
 ## Upgrading

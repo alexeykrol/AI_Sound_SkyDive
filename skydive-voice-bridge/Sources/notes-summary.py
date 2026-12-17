@@ -5,7 +5,10 @@ from collections import defaultdict
 from datetime import datetime
 import sys
 
+if len(sys.argv) < 2 or not all(arg.isdecimal() for arg in sys.argv[1:]):
+    sys.exit("usage: notes-summary.py NOTES_PID [COMPARISON_PID ...]")
 pid = sys.argv[1]
+base = None
 folder = Path(".build")
 primes = [x for x in range(2,501) if all(x%d for d in range(2,x))]
 series = defaultdict(list)
@@ -14,7 +17,10 @@ for line in (folder/"notes-events.log").read_text().splitlines():
         _,ms,p,k,count = line.split()
         series[p,k].append(int(ms))
     elif line.startswith("ready "):
-        base = datetime.fromisoformat(line[6:25]).timestamp() - int(line.split()[-1])/1000
+        base = datetime.strptime(line[6:31], "%Y-%m-%d %H:%M:%S %z").timestamp() - int(line.split()[-1])/1000
+
+if base is None:
+    sys.exit("Missing pulse ready timestamp")
 
 def read(name):
     runs = []
@@ -22,9 +28,10 @@ def read(name):
         if " prefix " not in line: continue
         date,clock,zone,ms,_,idx,num = line.split()
         i = int(idx)
-        assert primes[i-1] == int(num)
+        if not 1 <= i <= len(primes) or primes[i-1] != int(num):
+            raise ValueError("Invalid fixture index or value")
         if not runs or i < max(runs[-1]): runs.append({})
-        runs[-1].setdefault(i,(int(ms),datetime.fromisoformat(date+' '+clock).timestamp()))
+        runs[-1].setdefault(i,(int(ms),datetime.strptime(f"{date} {clock} {zone}", "%Y-%m-%d %H:%M:%S %z").timestamp()))
     return runs
 
 def summarize(points):
@@ -37,11 +44,13 @@ def summarize(points):
     origin = median(wall-ms/1000 for ms,wall in points.values())
     expected = [ms+(origin-base)*1000 for ms,wall in points.values()]
     ts = series[pid,'AXValueChanged']
+    if not ts:
+        sys.exit("No AXValueChanged samples for Notes. Check the PID and pulse --all-visible flag.")
     offsets = [min(ts,key=lambda t:abs(t-x))-x for x in expected]
     offset = median(offsets)
     targets = [x+offset for x in expected]
     for (p,k),samples in series.items():
-        if p not in [pid,'88421','69779'] or k!='AXValueChanged': continue
+        if p not in sys.argv[1:] or k!='AXValueChanged': continue
         times = [t for t in samples if targets[0]-350<=t<=targets[-1]+350]
         if not times: continue
         starts = [t for i,t in enumerate(times) if not i or t-times[i-1]>400]
