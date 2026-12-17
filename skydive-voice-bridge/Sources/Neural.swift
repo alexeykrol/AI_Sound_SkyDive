@@ -1,4 +1,7 @@
 import Foundation
+#if NATIVE_MLX
+import AppKit
+#endif
 
 final class Neural {
     var process: Process?
@@ -15,6 +18,49 @@ final class Neural {
         }
     }
 
+    #if NATIVE_MLX
+    var preferences: UserDefaults = .standard
+    private struct Manifest: Decodable {
+        let revision: String
+        struct File: Decodable { let size: Int }
+        let files: [String: File]
+    }
+    func modelRoot(manifest: URL, silent: Bool, choose: Bool = false) throws -> URL {
+        let model = try JSONDecoder().decode(Manifest.self, from: Data(contentsOf: manifest))
+        func containsModel(_ root: URL) -> Bool {
+            let directory = root.appendingPathComponent(model.revision)
+            return model.files.allSatisfy { name, file in
+                let values = try? directory.appendingPathComponent(name).resourceValues(forKeys:[.fileSizeKey])
+                return values?.fileSize == file.size
+            }
+        }
+        if let path = ProcessInfo.processInfo.environment["VB_NATIVE_MODEL_ROOT"] {
+            let root = URL(fileURLWithPath:path, isDirectory:true)
+            guard !path.isEmpty, containsModel(root) else { throw CocoaError(.fileNoSuchFile) }
+            return root
+        }
+        if !choose, let path = preferences.string(forKey:"modelRoot") {
+            let root = URL(fileURLWithPath:path, isDirectory:true)
+            if containsModel(root) { return root }
+        }
+        guard !silent else { throw CocoaError(.fileNoSuchFile) }
+        let panel = NSOpenPanel()
+        panel.canChooseDirectories = true
+        panel.canChooseFiles = false
+        panel.showsHiddenFiles = true
+        panel.prompt = "Use Model"
+        panel.message = "Choose the local Qwen model folder " + model.revision + " or its parent folder."
+        while panel.runModal() == .OK, let url = panel.url {
+            let root = url.lastPathComponent == model.revision ? url.deletingLastPathComponent() : url
+            if containsModel(root) {
+                preferences.set(root.path, forKey:"modelRoot")
+                return root
+            }
+            panel.message = "Model files missing or incomplete. Choose the folder " + model.revision + " or its parent."
+        }
+        throw CocoaError(.userCancelled)
+    }
+    #else
     private func checkRuntime(_ root: URL) throws {
         for part in ["", ".venv", ".venv/bin", ".build"] {
             let path = part.isEmpty ? root.path : root.appendingPathComponent(part).path
@@ -31,8 +77,22 @@ final class Neural {
         }
     }
 
+    #endif
+
     func start(silent: Bool) throws {
         guard process == nil else {return}
+        let proc = Process()
+        let input = Pipe(), output = Pipe()
+        #if NATIVE_MLX
+        guard let manifest = Bundle.main.url(forResource:"model-manifest", withExtension:"json"),
+              let executable = Bundle.main.executableURL else { throw CocoaError(.fileNoSuchFile) }
+        let root = try modelRoot(manifest:manifest, silent:silent)
+        proc.executableURL = executable.deletingLastPathComponent().appendingPathComponent("NativeVoice")
+        proc.currentDirectoryURL = executable.deletingLastPathComponent()
+        proc.environment = ["PATH":"/usr/bin:/bin","LANG":"en_US.UTF-8","HOME":NSHomeDirectory(),
+                            "TMPDIR":NSTemporaryDirectory()]
+        proc.arguments = [manifest.path, root.path] + (silent ? ["--silent"] : [])
+        #else
         guard let runtime = Bundle.main.object(forInfoDictionaryKey:"VoiceBridgeRuntime") as? String else {
             throw CocoaError(.fileNoSuchFile)
         }
@@ -41,8 +101,6 @@ final class Neural {
         guard let scripts = Bundle.main.resourceURL?.appendingPathComponent("Speech") else {
             throw CocoaError(.fileNoSuchFile)
         }
-        let proc = Process()
-        let input = Pipe(), output = Pipe()
         proc.executableURL = base.appendingPathComponent(".venv/bin/python")
         // Import only bundled project modules. Do not inherit caller credentials,
         // PYTHONPATH, the working directory or a user site-packages directory.
@@ -53,6 +111,7 @@ final class Neural {
         proc.arguments = ["-I", "-B", "-c",
             "import runpy, sys; sys.path.insert(0, sys.argv.pop(1)); runpy.run_module('worker', run_name='__main__')",
             scripts.path] + (silent ? ["--silent"] : [])
+        #endif
         proc.standardInput = input
         proc.standardOutput = output
         proc.standardError = FileHandle.nullDevice

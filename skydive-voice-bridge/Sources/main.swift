@@ -2,6 +2,11 @@ import Cocoa
 import NaturalLanguage
 
 final class Bridge: NSObject, NSApplicationDelegate, NSWindowDelegate {
+    #if NATIVE_MLX
+    let appName = "Voice Bridge Native"
+    #else
+    let appName = "Voice Bridge"
+    #endif
     let window = SpeechWindow(contentRect: NSRect(x:0,y:0,width:620,height:289),
                           styleMask:[.titled,.closable,.miniaturizable], backing:.buffered,defer:false)
     let draft = Bubble(editable:true)
@@ -55,19 +60,40 @@ final class Bridge: NSObject, NSApplicationDelegate, NSWindowDelegate {
     func installMenu() {
         let item = NSStatusBar.system.statusItem(withLength:NSStatusItem.variableLength)
         tray = item
-        item.button?.image = NSImage(systemSymbolName:"waveform",accessibilityDescription:"Voice Bridge")
+        item.button?.image = NSImage(systemSymbolName:"waveform",accessibilityDescription:appName)
         let menu = NSMenu()
-        for (title,action) in [("Show Voice Bridge",#selector(showPanel)),("Stop Speaking",#selector(stop))] {
+        for (title,action) in [("Show " + appName,#selector(showPanel)),("Stop Speaking",#selector(stop))] {
             let entry = menu.addItem(withTitle:title,action:action,keyEquivalent:"")
             entry.target = self
         }
         updatePlacementMenu()
         menu.addItem(withTitle:placement.title,action:nil,keyEquivalent:"").submenu = placement
+        #if NATIVE_MLX
+        if ProcessInfo.processInfo.environment["VB_NATIVE_MODEL_ROOT"] == nil {
+            menu.addItem(withTitle:"Choose Qwen Model…",action:#selector(chooseModel),keyEquivalent:"").target = self
+        }
+        #else
         menu.addItem(speechStatus)
+        #endif
         menu.addItem(.separator())
         menu.addItem(withTitle:"Quit",action:#selector(NSApplication.terminate(_:)),keyEquivalent:"q")
         item.menu = menu
     }
+    #if NATIVE_MLX
+    @objc func chooseModel() {
+        guard !busy, let manifest = Bundle.main.url(forResource:"model-manifest", withExtension:"json") else { return }
+        do {
+            _ = try neural.modelRoot(manifest:manifest, silent:false, choose:true)
+            neural.stop()
+            engines.selectedSegment = 1
+            saveChoice()
+        } catch CocoaError.userCancelled {
+            return
+        } catch {
+            status.stringValue = "Model unavailable"
+        }
+    }
+    #endif
     let silent = CommandLine.arguments.contains("--silent-test")
     func setBusy(_ value: Bool) {
         busy = value
@@ -153,7 +179,7 @@ final class Bridge: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification:Notification) {
-        window.title = "Voice Bridge · macOS / Qwen"
+        window.title = appName + " · macOS / Qwen"
         window.collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
         applyLevel()
         window.delegate = self
@@ -162,8 +188,8 @@ final class Bridge: NSObject, NSApplicationDelegate, NSWindowDelegate {
         let menu = NSMenu()
         NSApp.mainMenu = menu
         let appMenu = NSMenu()
-        menu.addItem(withTitle:"Voice Bridge",action:nil,keyEquivalent:"").submenu = appMenu
-        appMenu.addItem(withTitle:"Quit Voice Bridge",action:#selector(NSApplication.terminate(_:)),keyEquivalent:"q")
+        menu.addItem(withTitle:appName,action:nil,keyEquivalent:"").submenu = appMenu
+        appMenu.addItem(withTitle:"Quit " + appName,action:#selector(NSApplication.terminate(_:)),keyEquivalent:"q")
         let edit = NSMenu()
         menu.addItem(withTitle:"Edit",action:nil,keyEquivalent:"").submenu = edit
         for (label,selector,k) in [("Select All","selectAll:","a"),("Cut","cut:","x"),("Copy","copy:","c"),("Paste","paste:","v")] {
@@ -171,6 +197,9 @@ final class Bridge: NSObject, NSApplicationDelegate, NSWindowDelegate {
         }
         signal(SIGPIPE, SIG_IGN)
         neural.onEvent = { [weak self] in self?.receive($0) }
+        #if NATIVE_MLX
+        neural.preferences = preferences
+        #endif
         configureEngines()
         systemLabel.font = .systemFont(ofSize:12)
         systemLabel.textColor = .secondaryLabelColor
@@ -223,7 +252,9 @@ final class Bridge: NSObject, NSApplicationDelegate, NSWindowDelegate {
             return
         }
         installMenu()
+        #if !NATIVE_MLX
         installShortcut()
+        #endif
         showPanel()
         if voiceCheck {
             voices.selectItem(withTitle:"Serena")

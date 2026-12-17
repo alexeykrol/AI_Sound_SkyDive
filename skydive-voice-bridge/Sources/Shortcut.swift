@@ -30,11 +30,15 @@ final class Shortcut {
         }, 1, &type, Unmanaged.passUnretained(self).toOpaque(), &handler)
         guard result == noErr else { return result }
         // Local test dispatch uses the Carbon handler without taking a global shortcut.
+        #if NATIVE_MLX
+        return noErr
+        #else
         if localTestOnly { return noErr }
         let status = RegisterEventHotKey(keyCode, UInt32(controlKey | optionKey | cmdKey),
                                          identifier, target, 0, &key)
         if status != noErr { unregister() }
         return status
+        #endif
     }
 
     func unregister() {

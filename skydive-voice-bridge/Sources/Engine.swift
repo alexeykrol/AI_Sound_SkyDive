@@ -7,7 +7,7 @@ extension Bridge {
         engines.setAccessibilityLabel("Default engine")
         engines.target = self
         engines.action = #selector(saveChoice)
-        engines.toolTip = "Voice Bridge remembers this choice the next time you open it"
+        engines.toolTip = appName + " remembers this choice the next time you open it"
         voices.addItems(withTitles:["Serena","Vivian","Ryan","Aiden"])
         voices.setAccessibilityLabel("Qwen voice")
         voices.target = self
@@ -32,7 +32,7 @@ extension Bridge {
 
     func refreshControls() {
         let mode = systemVoice ? "macOS" : "Qwen · " + (voices.titleOfSelectedItem ?? "")
-        window.title = "Voice Bridge · " + mode
+        window.title = appName + " · " + mode
         engines.isEnabled = !busy
         for view:NSView in [engines,replay,play,stopButton] { view.isHidden = compact }
         voices.isHidden = compact || systemVoice

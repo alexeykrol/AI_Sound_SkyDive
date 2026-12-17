@@ -75,7 +75,11 @@ extension Bridge: NSTextViewDelegate {
         let bounds = screen.visibleFrame.insetBy(dx:14,dy:14)
         let width = min(460,bounds.width)
         let limit = floor(bounds.height * 0.46)
+        #if NATIVE_MLX
+        hint.stringValue = "Enter to speak"
+        #else
         hint.stringValue = compact ? "Open · " + shortcutHint : "Enter · " + shortcutHint
+        #endif
         let showAnswer = input.string.isEmpty && !previous.text.string.isEmpty
         draft.scroll.isHidden = compact && showAnswer
         let draftHeight = draft.scroll.isHidden ? 0 : draft.fit(width:width-28,limit:compact ? 82 : max(40,limit-110))

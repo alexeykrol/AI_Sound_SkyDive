@@ -1,0 +1,74 @@
+[
+  {
+    "id": "04",
+    "reference": "Can you hear the sound of the sea?",
+    "python": {
+      "text": "Can you hear the sound of the sea?",
+      "match": true
+    },
+    "swift": {
+      "text": "Can you hear the sound of the sea?",
+      "match": true
+    }
+  },
+  {
+    "id": "01",
+    "reference": "Ветер стих, и мы открыли окно.",
+    "python": {
+      "text": "Ветер стих, и мы открыли окно.",
+      "match": true
+    },
+    "swift": {
+      "text": "Ветер стих, и мы открыли окно.",
+      "match": true
+    }
+  },
+  {
+    "id": "02",
+    "reference": "The wind died down, and we opened the window.",
+    "python": {
+      "text": "The wind died down and we opened the window.",
+      "match": true
+    },
+    "swift": {
+      "text": "The wind died down and we opened the window.",
+      "match": true
+    }
+  },
+  {
+    "id": "03",
+    "reference": "Ты слышишь, как шумит море?",
+    "python": {
+      "text": "Ты слышишь, как шумит море.",
+      "match": true
+    },
+    "swift": {
+      "text": "Ты слышишь, как шумит море.",
+      "match": true
+    }
+  },
+  {
+    "id": "05",
+    "reference": "На борту 25 пассажиров.",
+    "python": {
+      "text": "На борту 25 пассажиров.",
+      "match": true
+    },
+    "swift": {
+      "text": "На борту 25 пассажиров.",
+      "match": true
+    }
+  },
+  {
+    "id": "06",
+    "reference": "There are 25 passengers on board.",
+    "python": {
+      "text": "There are archival passengers on board.",
+      "match": false
+    },
+    "swift": {
+      "text": "There are archival passengers on board.",
+      "match": false
+    }
+  }
+]

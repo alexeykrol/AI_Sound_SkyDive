@@ -1,0 +1,38 @@
+[
+  {
+    "id": "01",
+    "python_samples": 90240,
+    "swift_samples": 90240,
+    "correlation": 0.9999999807030663
+  },
+  {
+    "id": "02",
+    "python_samples": 88320,
+    "swift_samples": 88320,
+    "correlation": 0.9999999790538757
+  },
+  {
+    "id": "03",
+    "python_samples": 69120,
+    "swift_samples": 69120,
+    "correlation": 0.9999999770860838
+  },
+  {
+    "id": "04",
+    "python_samples": 51840,
+    "swift_samples": 55680,
+    "correlation": null
+  },
+  {
+    "id": "05",
+    "python_samples": 63360,
+    "swift_samples": 63360,
+    "correlation": 0.9999999831169983
+  },
+  {
+    "id": "06",
+    "python_samples": 78720,
+    "swift_samples": 78720,
+    "correlation": 0.9999999876569924
+  }
+]

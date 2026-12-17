@@ -1,0 +1,26 @@
+diff --git a/mlx/c/fast.cpp b/mlx/c/fast.cpp
+index 11a6008..54d8177 100644
+--- a/mlx/c/fast.cpp
++++ b/mlx/c/fast.cpp
+@@ -639,7 +639,7 @@ extern "C" int mlx_fast_scaled_dot_product_attention(
+             mlx_array_get_(keys),
+             mlx_array_get_(values),
+             scale,
+-            std::string(mask_mode),
++            -1, std::string(mask_mode),
+             (mask_arr.ctx ? std::make_optional(mlx_array_get_(mask_arr))
+                           : std::nullopt),
+             (sinks.ctx ? std::make_optional(mlx_array_get_(sinks))
+diff --git a/mlx/c/ops.cpp b/mlx/c/ops.cpp
+index bf565d1..23dd4ff 100644
+--- a/mlx/c/ops.cpp
++++ b/mlx/c/ops.cpp
+@@ -1708,7 +1708,7 @@ extern "C" int mlx_gather_qmm(
+             (bits.has_value ? std::make_optional<int>(bits.value)
+                             : std::nullopt),
+             std::string(mode),
+-            sorted_indices,
++            std::nullopt, sorted_indices,
+             mlx_stream_get_(s)));
+   } catch (std::exception& e) {
+     mlx_error(e.what());

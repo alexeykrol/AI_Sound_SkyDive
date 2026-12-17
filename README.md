@@ -1,3 +1,5 @@
+> **Native Swift experiment** · [Build, requirements and comparison with v0.3.0](skydive-voice-bridge/Native/README.md). The release instructions below cover the original version.
+
 <div align="center">
   <img src="docs/assets/voice-bridge.png" width="112" alt="">
   <h1>Voice Bridge for Skydive</h1>
